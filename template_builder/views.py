@@ -193,6 +193,67 @@ def _order_files(files_dict: dict) -> list:
     return [{"path": k, "content": files_dict[k]} for k in keys]
 
 
+def _friendly_gemini_error(exc) -> tuple:
+    """Map Gemini SDK/API exceptions to clean, user-friendly (title, detail, status, retryable)."""
+    status_code = getattr(exc, "code", None)
+    raw_msg = f"{getattr(exc, 'message', '')} {exc}".lower()
+
+    if status_code in (401, 403) or any(k in raw_msg for k in ("api_key_invalid", "invalid api key", "permission denied", "unauthenticated")):
+        return (
+            "API key issue",
+            "Your Gemini API key looks invalid or doesn't have permission. Double-check GEMINI_API_KEY in .env and restart the server.",
+            status_code if isinstance(status_code, int) and 400 <= status_code < 600 else 401,
+            False,
+        )
+
+    if status_code == 429 or any(k in raw_msg for k in ("quota", "rate limit", "resource_exhausted", "too many requests")):
+        return (
+            "Usage limit reached",
+            "You've reached the temporary rate limit or quota for the AI service. Please wait a moment and try again.",
+            429,
+            True,
+        )
+
+    if status_code == 404 or any(k in raw_msg for k in ("not found", "no longer available", "deprecated", "unsupported model")):
+        return (
+            "AI model unavailable",
+            "The configured AI model isn't available right now. Update GEMINI_MODEL in .env and try again.",
+            404,
+            False,
+        )
+
+    if status_code in (408, 504) or any(k in raw_msg for k in ("timeout", "timed out", "deadline")):
+        return (
+            "Request timed out",
+            "The AI took too long to respond this time. Please try again in a moment.",
+            504,
+            True,
+        )
+
+    if status_code in (500, 502, 503) or any(k in raw_msg for k in ("overloaded", "unavailable", "internal error", "high demand")):
+        return (
+            "Service temporarily busy",
+            "The AI service is having a brief hiccup or high demand. Please try again in a few seconds.",
+            503,
+            True,
+        )
+
+    if status_code == 400 or any(k in raw_msg for k in ("token", "context length", "too large", "invalid argument", "payload")):
+        return (
+            "Request couldn't be processed",
+            "This request may be too large or unclear. Try editing a selected section or shorter code lines instead.",
+            400,
+            True,
+        )
+
+    return (
+        "Something went wrong",
+        "We couldn't complete that change right now. Please try again shortly.",
+        status_code if isinstance(status_code, int) and 400 <= status_code < 600 else 502,
+        True,
+    )
+
+
 def _get_gemini_api_key() -> str:
     return (getattr(settings, "GEMINI_API_KEY", "") or os.getenv("GEMINI_API_KEY", "")).strip()
 
@@ -219,10 +280,9 @@ def generate_template(request):
     if not api_key:
         return JsonResponse(
             {
-                "error": (
-                    "GEMINI_API_KEY is missing. Add it to your .env file "
-                    "and restart the Django server."
-                )
+                "error": "API key missing",
+                "detail": "Add GEMINI_API_KEY to your .env file and restart the server to start generating.",
+                "retryable": False,
             },
             status=500,
         )
@@ -230,25 +290,45 @@ def generate_template(request):
     try:
         payload = json.loads(request.body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
-        return JsonResponse({"error": "Invalid JSON request body."}, status=400)
+        return JsonResponse(
+            {
+                "error": "Invalid request",
+                "detail": "We couldn't read your request. Please refresh the page and try again.",
+                "retryable": False,
+            },
+            status=400,
+        )
 
     if not isinstance(payload, dict):
-        return JsonResponse({"error": "JSON payload must be an object."}, status=400)
+        return JsonResponse(
+            {
+                "error": "Invalid request",
+                "detail": "We couldn't read your request. Please refresh the page and try again.",
+                "retryable": False,
+            },
+            status=400,
+        )
 
     prompt = str(payload.get("prompt") or "").strip()
     mode = str(payload.get("mode") or "generate").strip().lower()
 
     if not prompt:
-        return JsonResponse({"error": "Prompt cannot be empty."}, status=400)
+        return JsonResponse(
+            {"error": "Prompt is empty", "detail": "Describe what you'd like to build or change first.", "retryable": False},
+            status=400,
+        )
 
     if mode not in ("generate", "edit"):
-        return JsonResponse({"error": "Invalid mode. Expected 'generate' or 'edit'."}, status=400)
+        return JsonResponse(
+            {"error": "Invalid mode", "detail": "Please refresh the page and try again.", "retryable": False},
+            status=400,
+        )
 
     existing_files, active_file = _normalize_incoming_files(payload)
 
     if mode == "edit" and not existing_files:
         return JsonResponse(
-            {"error": "No existing project files provided to edit. Generate a site first."},
+            {"error": "No pages yet", "detail": "Create your first page before requesting edits.", "retryable": False},
             status=400,
         )
 
@@ -329,25 +409,19 @@ def generate_template(request):
         )
     except genai_errors.APIError as exc:
         logger.warning("Gemini API error: %s", exc)
-        status_code = getattr(exc, "code", None)
-        if status_code in (401, 403):
-            return JsonResponse(
-                {"error": "Gemini API authentication failed. Verify your GEMINI_API_KEY."},
-                status=status_code,
-            )
-        if status_code == 429:
-            return JsonResponse(
-                {"error": "Gemini API rate limit or quota exceeded. Please try again shortly."},
-                status=429,
-            )
+        title, detail, http_status, retryable = _friendly_gemini_error(exc)
         return JsonResponse(
-            {"error": f"Gemini API error: {getattr(exc, 'message', str(exc))}"},
-            status=status_code if isinstance(status_code, int) and 400 <= status_code < 600 else 502,
+            {"error": title, "detail": detail, "retryable": retryable},
+            status=http_status,
         )
     except Exception:
         logger.exception("Unexpected error while calling Gemini API")
         return JsonResponse(
-            {"error": "Failed to communicate with the Gemini API. Please try again."},
+            {
+                "error": "Couldn't reach the AI service",
+                "detail": "Something went wrong while connecting. Please try again shortly.",
+                "retryable": True,
+            },
             status=500,
         )
 
@@ -359,7 +433,11 @@ def generate_template(request):
 
     if not returned_files:
         return JsonResponse(
-            {"error": "Gemini returned an empty or invalid HTML response. Please try again."},
+            {
+                "error": "Incomplete response",
+                "detail": "The AI didn't return usable page code this time. Please try again or rephrase slightly.",
+                "retryable": True,
+            },
             status=502,
         )
 

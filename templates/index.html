@@ -550,24 +550,15 @@
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; }
 
-    /* Expandable Projects Accordion */
-    .accordion-panel {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .accordion-panel.is-open {
-      grid-template-rows: 1fr;
-    }
-    .accordion-inner {
-      overflow: hidden;
-      min-height: 0;
-    }
-    .chevron-rot {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .chevron-rot.is-open {
-      transform: rotate(180deg);
+    /* Unified Sidebar View Toggle */
+    .project-monogram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
     }
 
     @media (max-width: 1023px) {
@@ -711,100 +702,106 @@
 
     <!-- Main Body: Unified Projects+Prompt Sidebar | Preview / IDE -->
     <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-      <!-- Unified Antigravity / ChatGPT-style Sidebar -->
+      <!-- Unified Sidebar: switches cleanly between Chat & full-height Projects Manager -->
       <aside
         id="sidebar-panel"
         class="surface flex w-full shrink-0 flex-col border-b lg:w-[360px] lg:border-b-0 lg:border-r"
       >
-        <!-- Top Expandable Project Header -->
+        <!-- Compact Segmented Header -->
         <div class="border-theme flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2.5">
           <button
             id="btn-projects-expand"
             type="button"
             aria-expanded="false"
-            title="Switch or manage projects"
-            class="btn-ghost-theme flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition"
+            title="Open Projects manager"
+            class="btn-ghost-theme flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition"
           >
-            <span
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white shadow-sm"
-              style="background: linear-gradient(135deg, var(--ai-grad-1) 0%, var(--ai-grad-2) 100%);"
-            >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-              </svg>
-            </span>
+            <span id="sidebar-project-monogram" class="project-monogram h-7 w-7 shrink-0 rounded-lg text-[11px] shadow-sm" style="background: linear-gradient(135deg, var(--ai-grad-1), var(--ai-grad-2));">N</span>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <h2 id="sidebar-heading" class="truncate text-[13px] font-semibold tracking-tight text-theme-primary">
                   New Project
                 </h2>
-                <span id="projects-count-badge" class="surface-3 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-theme-muted">1</span>
               </div>
-              <p id="sidebar-subheading" class="truncate text-[11px] text-theme-muted">
-                Click to switch projects
+              <p id="sidebar-subheading" class="truncate text-[10.5px] text-theme-muted">
+                Empty project
               </p>
             </div>
-            <svg id="projects-chevron" class="chevron-rot h-4 w-4 shrink-0 text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
           </button>
 
           <div class="flex shrink-0 items-center gap-1">
             <button
+              id="btn-projects-pill"
+              type="button"
+              title="Browse all projects"
+              class="btn-outline-theme inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium transition"
+            >
+              <svg class="h-3.5 w-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="projects-pill-label">Projects</span>
+              <span id="projects-count-badge" class="surface-3 rounded-full px-1.5 py-0.2 font-mono text-[9.5px] font-semibold text-theme-secondary">1</span>
+            </button>
+            <button
               id="btn-new-project"
               type="button"
               title="New project"
-              class="btn-outline-theme inline-flex h-8 w-8 items-center justify-center rounded-xl transition"
+              class="btn-primary-theme inline-flex h-8 w-8 items-center justify-center rounded-xl transition"
             >
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
             </button>
-            <button
-              id="btn-clear-history"
-              type="button"
-              class="btn-ghost-theme hidden h-8 items-center justify-center rounded-xl px-2 text-[11px] font-medium transition"
-              title="Reset this project"
-            >
-              Reset
-            </button>
           </div>
         </div>
 
-        <!-- Expandable Projects Accordion Drawer -->
-        <div id="projects-accordion" class="accordion-panel rail-bg shrink-0">
-          <div class="accordion-inner border-theme border-b" id="projects-accordion-inner" style="border-bottom-width: 0;">
-            <div class="px-3 pb-2.5 pt-2.5">
-              <div class="flex items-center justify-between gap-2 pb-2">
-                <span class="px-1 text-[10.5px] font-semibold uppercase tracking-wider text-theme-muted">All Projects</span>
-                <button
-                  id="btn-new-project-inline"
-                  type="button"
-                  class="badge-accent inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold transition hover:opacity-90"
-                >
-                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                  </svg>
-                  <span>New</span>
-                </button>
-              </div>
+        <!-- FULL-HEIGHT PROJECTS MANAGER VIEW -->
+        <div id="projects-manager-view" class="hidden min-h-0 flex-1 flex-col">
+          <div class="border-theme shrink-0 space-y-2.5 border-b px-3.5 py-3">
+            <div class="flex items-center justify-between gap-2">
+              <button
+                id="btn-back-to-chat"
+                type="button"
+                class="btn-ghost-theme inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium transition"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Back to chat</span>
+              </button>
+              <button
+                id="btn-new-project-inline"
+                type="button"
+                class="btn-accent inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-semibold transition"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>New project</span>
+              </button>
+            </div>
 
-              <div id="project-search-wrap" class="mb-2 hidden">
-                <input
-                  id="project-search"
-                  type="text"
-                  placeholder="Search projects..."
-                  class="input-theme w-full rounded-xl px-3 py-1.5 text-xs"
-                />
-              </div>
-
-              <ul id="projects-list" class="slim-scroll max-h-[240px] space-y-1 overflow-y-auto pr-0.5"></ul>
+            <div id="project-search-wrap" class="relative hidden">
+              <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                id="project-search"
+                type="text"
+                placeholder="Find a project..."
+                class="input-theme w-full rounded-xl py-2 pl-9 pr-3 text-xs"
+              />
             </div>
           </div>
+
+          <ul id="projects-list" class="slim-scroll min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3"></ul>
         </div>
 
+        <!-- CHAT & PROMPT VIEW (Active Project) -->
+        <div id="chat-view" class="flex min-h-0 flex-1 flex-col">
         <!-- Scrollable Active Project Prompt Feed -->
         <div class="slim-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3.5 py-3.5">
             {% if not has_api_key %}
@@ -816,14 +813,32 @@
               </div>
             {% endif %}
 
-            <div id="error-banner" class="alert-danger hidden items-start justify-between gap-2 rounded-2xl p-3 text-xs" role="alert">
-              <div class="min-w-0">
-                <p class="font-semibold">Couldn't finish that</p>
-                <p id="error-message" class="mt-0.5 break-words leading-relaxed opacity-95"></p>
+            <div id="error-banner" class="alert-danger pop-in hidden flex-col gap-2 rounded-2xl p-3.5 text-xs" role="alert">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex min-w-0 items-start gap-2">
+                  <svg class="mt-0.5 h-4 w-4 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <div class="min-w-0">
+                    <p id="error-title" class="font-semibold">Couldn't finish that</p>
+                    <p id="error-message" class="mt-0.5 break-words leading-relaxed opacity-90"></p>
+                  </div>
+                </div>
+                <button id="btn-dismiss-error" type="button" class="rounded-lg p-1 opacity-70 hover:bg-black/10 hover:opacity-100" aria-label="Dismiss">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
               </div>
-              <button id="btn-dismiss-error" type="button" class="rounded-lg p-1 opacity-70 hover:bg-black/10 hover:opacity-100" aria-label="Dismiss">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-              </button>
+              <div id="error-actions" class="hidden items-center justify-end gap-2 pt-0.5">
+                <button
+                  id="btn-retry-request"
+                  type="button"
+                  class="rounded-lg bg-black/10 px-2.5 py-1 text-[11px] font-semibold transition hover:bg-black/15"
+                >
+                  Try again
+                </button>
+              </div>
             </div>
 
             <!-- Starter Prompts -->
@@ -920,7 +935,7 @@
               ></textarea>
 
               <div class="mt-1.5 flex items-center justify-between gap-2 px-0.5">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1">
                   <button
                     id="btn-regenerate"
                     type="button"
@@ -929,6 +944,14 @@
                   >
                     <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
                     <span>Fresh try</span>
+                  </button>
+                  <button
+                    id="btn-clear-history"
+                    type="button"
+                    title="Reset this project"
+                    class="btn-ghost-theme hidden items-center rounded-lg px-2 py-1 text-[11px] font-medium transition"
+                  >
+                    Reset
                   </button>
                   <span id="composer-hint" class="text-[10.5px] text-theme-muted">Enter to send</span>
                 </div>
@@ -945,6 +968,7 @@
               </div>
             </div>
           </div>
+        </div>
         </aside>
 
         <!-- Right Stage: Live Preview OR IDE Code Explorer -->
@@ -1186,7 +1210,7 @@
               <button id="btn-float-apply" type="button" class="btn-accent shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-55">Update</button>
             </div>
           </div>
-      </div>
+        </main>
     </div>
   </div>
 
@@ -1263,8 +1287,8 @@
       let projects = [];
       let activeProjectId = null;
       let sidebarOpen = true;
-      let projectsMenuOpen = false;
-      let expandedProjectId = null;
+      let sidebarView = "chat"; // "chat" | "projects"
+      let lastRequestArgs = null;
       let renamingProjectId = null;
       let deletingProjectId = null;
       let activeTab = "preview";
@@ -1292,11 +1316,13 @@
       /* ========= DOM Refs ========= */
       const btnToggleProjects = document.getElementById("btn-toggle-projects");
       const sidebarPanel = document.getElementById("sidebar-panel");
+      const sidebarProjectMonogram = document.getElementById("sidebar-project-monogram");
       const btnProjectsExpand = document.getElementById("btn-projects-expand");
-      const projectsChevron = document.getElementById("projects-chevron");
+      const btnProjectsPill = document.getElementById("btn-projects-pill");
       const projectsCountBadge = document.getElementById("projects-count-badge");
-      const projectsAccordion = document.getElementById("projects-accordion");
-      const projectsAccordionInner = document.getElementById("projects-accordion-inner");
+      const projectsManagerView = document.getElementById("projects-manager-view");
+      const chatView = document.getElementById("chat-view");
+      const btnBackToChat = document.getElementById("btn-back-to-chat");
       const btnNewProject = document.getElementById("btn-new-project");
       const btnNewProjectInline = document.getElementById("btn-new-project-inline");
       const projectSearchWrap = document.getElementById("project-search-wrap");
@@ -1327,7 +1353,10 @@
       const sendArrow = document.getElementById("send-arrow");
 
       const errorBanner = document.getElementById("error-banner");
+      const errorTitle = document.getElementById("error-title");
       const errorMessage = document.getElementById("error-message");
+      const errorActions = document.getElementById("error-actions");
+      const btnRetryRequest = document.getElementById("btn-retry-request");
       const btnDismissError = document.getElementById("btn-dismiss-error");
 
       const workingPill = document.getElementById("working-pill");
@@ -1436,8 +1465,8 @@
 
       function deriveProjectName(promptText) {
         const cleaned = String(promptText || "")
-          .replace(/^(create|build|make|design|generate)\s+(a|an|the)?\s*/i, "")
-          .replace(/\b(multi-page|single-page|responsive|modern|clean|warm|website|landing page|web page|site)\b/gi, "")
+          .replace(/^(please\s+)?(create|build|make|design|generate|add|change|instead of)\s+(a|an|the|another|single|new)?\s*/i, "")
+          .replace(/\b(multi-page|single-page|responsive|modern|clean|warm|website|landing page|web page|page for|site)\b/gi, "")
           .replace(/\s+/g, " ")
           .replace(/^[,.\s-]+|[,.\s-]+$/g, "")
           .trim();
@@ -1635,36 +1664,121 @@
         createProject("New Project");
       }
 
-      /* ========= Projects Rail UI ========= */
-      function setProjectsRailOpen(open) {
-        projectsRailOpen = open;
-        projectsRail.classList.toggle("hidden", !open);
-        projectsRail.classList.toggle("flex", open);
-        const isSmall = window.innerWidth < 1280;
-        projectsBackdrop.classList.toggle("hidden", !(open && isSmall));
+      /* ========= Unified Sidebar: Chat & Full-Height Projects Manager ========= */
+      const MONOGRAM_GRADIENTS = [
+        "linear-gradient(135deg, #6366f1, #06b6d4)",
+        "linear-gradient(135deg, #f43f5e, #fb923c)",
+        "linear-gradient(135deg, #10b981, #0ea5e9)",
+        "linear-gradient(135deg, #8b5cf6, #ec4899)",
+        "linear-gradient(135deg, #f59e0b, #ef4444)",
+        "linear-gradient(135deg, #14b8a6, #6366f1)",
+      ];
+
+      function projectVisual(name) {
+        const clean = String(name || "N").trim();
+        let hash = 0;
+        for (let i = 0; i < clean.length; i++) hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+        const words = clean.split(/\s+/).filter(Boolean);
+        const initials = words.length >= 2
+          ? (words[0][0] + words[1][0]).toUpperCase()
+          : clean.slice(0, 2).toUpperCase();
+        return { initials: initials || "NP", gradient: MONOGRAM_GRADIENTS[hash % MONOGRAM_GRADIENTS.length] };
+      }
+
+      function duplicateProject(proj) {
+        const copy = {
+          id: uid("proj"),
+          name: `${proj.name} Copy`.slice(0, 48),
+          files: JSON.parse(JSON.stringify(proj.files || {})),
+          activeFile: proj.activeFile || "index.html",
+          openTabs: Array.isArray(proj.openTabs) ? [...proj.openTabs] : [],
+          history: JSON.parse(JSON.stringify(proj.history || [])),
+          activeHistoryId: proj.activeHistoryId || null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        projects.unshift(copy);
+        activeProjectId = copy.id;
+        saveProjects();
+        setSidebarView("chat");
+        renderActiveProject(false);
+      }
+
+      function setSidebarOpen(open) {
+        sidebarOpen = open;
+        sidebarPanel.classList.toggle("hidden", !open);
+        sidebarPanel.classList.toggle("flex", open);
+        if (getActiveHtml() && activeTab === "preview") {
+          requestAnimationFrame(() => applyViewportLayout());
+        }
+      }
+
+      function setSidebarView(view) {
+        sidebarView = view === "projects" ? "projects" : "chat";
+        const isProjects = sidebarView === "projects";
+        projectsManagerView.classList.toggle("hidden", !isProjects);
+        projectsManagerView.classList.toggle("flex", isProjects);
+        chatView.classList.toggle("hidden", isProjects);
+        chatView.classList.toggle("flex", !isProjects);
+        btnProjectsExpand.setAttribute("aria-expanded", String(isProjects));
+        btnProjectsPill.className = isProjects
+          ? "tool-active inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-semibold transition"
+          : "btn-outline-theme inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium transition";
+        if (isProjects) {
+          renderProjectsRail();
+        }
       }
 
       function renderProjectsRail() {
         const query = (projectSearch.value || "").trim().toLowerCase();
-        projectSearchWrap.classList.toggle("hidden", projects.length < 4);
+        projectSearchWrap.classList.toggle("hidden", projects.length < 2);
+        projectsCountBadge.textContent = String(projects.length);
+
+        const activeProj = getActiveProject();
+        if (activeProj) {
+          const vis = projectVisual(activeProj.name);
+          sidebarProjectMonogram.textContent = vis.initials;
+          sidebarProjectMonogram.style.background = vis.gradient;
+        }
 
         const filtered = [...projects]
           .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-          .filter((p) => !query || p.name.toLowerCase().includes(query));
+          .filter((p) => {
+            if (!query) return true;
+            if (p.name.toLowerCase().includes(query)) return true;
+            return Object.keys(p.files || {}).some((fn) => fn.toLowerCase().includes(query));
+          });
 
         projectsList.innerHTML = "";
 
+        if (filtered.length === 0) {
+          const emptyLi = document.createElement("li");
+          emptyLi.className = "rounded-2xl border border-dashed border-theme px-4 py-8 text-center text-xs text-theme-muted";
+          emptyLi.textContent = "No projects match your search.";
+          projectsList.appendChild(emptyLi);
+          return;
+        }
+
         filtered.forEach((proj) => {
           const isActive = proj.id === activeProjectId;
-          const pageCount = sortedFileKeys(proj.files).length;
+          const fileKeys = sortedFileKeys(proj.files);
+          const pageCount = fileKeys.length;
+          const verCount = (proj.history || []).length;
+          const vis = projectVisual(proj.name);
+
           const li = document.createElement("li");
-          li.className = "group relative rounded-xl transition " + (isActive ? "tool-active" : "btn-ghost-theme");
+          li.className = "group rounded-2xl border transition " +
+            (isActive
+              ? "border-[var(--accent-border)] bg-[var(--accent-soft)] shadow-sm"
+              : "surface-2 border-theme hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-3)]");
 
           if (renamingProjectId === proj.id) {
+            const wrap = document.createElement("div");
+            wrap.className = "p-2.5";
             const input = document.createElement("input");
             input.type = "text";
             input.value = proj.name;
-            input.className = "input-theme w-full rounded-xl px-2.5 py-2 text-xs font-medium";
+            input.className = "input-theme w-full rounded-xl px-3 py-2 text-xs font-medium";
             const finish = () => {
               const next = input.value.trim();
               if (next) proj.name = next.slice(0, 48);
@@ -1672,39 +1786,63 @@
               saveProjects();
               renderProjectsRail();
               syncHeaderBreadcrumb();
+              syncComposerState();
             };
             input.addEventListener("keydown", (e) => {
               if (e.key === "Enter") finish();
               if (e.key === "Escape") { renamingProjectId = null; renderProjectsRail(); }
             });
             input.addEventListener("blur", finish);
-            li.appendChild(input);
+            wrap.appendChild(input);
+            li.appendChild(wrap);
             projectsList.appendChild(li);
             requestAnimationFrame(() => { input.focus(); input.select(); });
             return;
           }
 
-          const row = document.createElement("div");
-          row.className = "flex cursor-pointer items-center justify-between gap-1.5 px-2.5 py-2";
-          row.addEventListener("click", () => {
-            if (proj.id !== activeProjectId) {
-              switchProject(proj.id);
-            }
-            if (window.innerWidth < 1280) setProjectsRailOpen(false);
+          const card = document.createElement("div");
+          card.className = "cursor-pointer p-3";
+          card.addEventListener("click", () => {
+            if (proj.id !== activeProjectId) switchProject(proj.id);
+            setSidebarView("chat");
           });
+
+          const top = document.createElement("div");
+          top.className = "flex items-start justify-between gap-2.5";
+
+          const left = document.createElement("div");
+          left.className = "flex min-w-0 flex-1 items-center gap-2.5";
+
+          const badge = document.createElement("span");
+          badge.className = "project-monogram h-9 w-9 shrink-0 rounded-xl text-[11px] shadow-sm";
+          badge.style.background = vis.gradient;
+          badge.textContent = vis.initials;
+          left.appendChild(badge);
 
           const info = document.createElement("div");
           info.className = "min-w-0 flex-1";
+          const titleRow = document.createElement("div");
+          titleRow.className = "flex items-center gap-1.5";
           const title = document.createElement("p");
-          title.className = "truncate text-[12.5px] font-medium leading-snug " + (isActive ? "text-theme-primary" : "");
+          title.className = "truncate text-[13px] font-semibold leading-tight text-theme-primary";
           title.textContent = proj.name;
+          titleRow.appendChild(title);
+          if (isActive) {
+            const dot = document.createElement("span");
+            dot.className = "h-1.5 w-1.5 shrink-0 rounded-full";
+            dot.style.backgroundColor = "var(--accent)";
+            dot.title = "Active project";
+            titleRow.appendChild(dot);
+          }
+
           const meta = document.createElement("p");
-          meta.className = "truncate text-[10px] text-theme-muted";
+          meta.className = "mt-0.5 truncate text-[11px] text-theme-muted";
           meta.textContent = pageCount > 0
-            ? `${pageCount} page${pageCount > 1 ? "s" : ""} · ${relativeTime(proj.updatedAt)}`
+            ? `${pageCount} page${pageCount > 1 ? "s" : ""} · ${verCount} update${verCount !== 1 ? "s" : ""} · ${relativeTime(proj.updatedAt)}`
             : `Empty · ${relativeTime(proj.updatedAt)}`;
-          info.appendChild(title);
+          info.appendChild(titleRow);
           info.appendChild(meta);
+          left.appendChild(info);
 
           const actions = document.createElement("div");
           actions.className = "flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100 " + (deletingProjectId === proj.id ? "!opacity-100" : "");
@@ -1712,8 +1850,8 @@
           if (deletingProjectId === proj.id) {
             const confirmBtn = document.createElement("button");
             confirmBtn.type = "button";
-            confirmBtn.textContent = "Delete";
-            confirmBtn.className = "rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-rose-700";
+            confirmBtn.textContent = "Delete?";
+            confirmBtn.className = "rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-rose-700";
             confirmBtn.addEventListener("click", (e) => {
               e.stopPropagation();
               deleteProject(proj.id);
@@ -1723,19 +1861,29 @@
             const renBtn = document.createElement("button");
             renBtn.type = "button";
             renBtn.title = "Rename";
-            renBtn.className = "rounded p-1 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
-            renBtn.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+            renBtn.className = "rounded-lg p-1.5 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
+            renBtn.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
             renBtn.addEventListener("click", (e) => {
               e.stopPropagation();
               renamingProjectId = proj.id;
               renderProjectsRail();
             });
 
+            const dupBtn = document.createElement("button");
+            dupBtn.type = "button";
+            dupBtn.title = "Duplicate";
+            dupBtn.className = "rounded-lg p-1.5 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
+            dupBtn.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+            dupBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              duplicateProject(proj);
+            });
+
             const delBtn = document.createElement("button");
             delBtn.type = "button";
             delBtn.title = "Delete";
-            delBtn.className = "rounded p-1 text-theme-muted hover:bg-rose-500/15 hover:text-rose-500";
-            delBtn.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+            delBtn.className = "rounded-lg p-1.5 text-theme-muted hover:bg-rose-500/15 hover:text-rose-500";
+            delBtn.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
             delBtn.addEventListener("click", (e) => {
               e.stopPropagation();
               deletingProjectId = proj.id;
@@ -1746,12 +1894,42 @@
             });
 
             actions.appendChild(renBtn);
+            actions.appendChild(dupBtn);
             actions.appendChild(delBtn);
           }
 
-          row.appendChild(info);
-          row.appendChild(actions);
-          li.appendChild(row);
+          top.appendChild(left);
+          top.appendChild(actions);
+          card.appendChild(top);
+
+          if (pageCount > 0) {
+            const pills = document.createElement("div");
+            pills.className = "mt-2.5 flex flex-wrap gap-1";
+            fileKeys.slice(0, 3).forEach((fname) => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              const isCurrentFile = isActive && proj.activeFile === fname;
+              chip.className = "rounded-md px-2 py-0.5 font-mono text-[10px] font-medium transition " +
+                (isCurrentFile ? "btn-accent" : "surface border border-theme text-theme-secondary hover:text-theme-primary");
+              chip.textContent = fname;
+              chip.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (proj.id !== activeProjectId) switchProject(proj.id);
+                setActiveFile(fname, true);
+                setSidebarView("chat");
+              });
+              pills.appendChild(chip);
+            });
+            if (fileKeys.length > 3) {
+              const more = document.createElement("span");
+              more.className = "px-1 py-0.5 font-mono text-[10px] text-theme-muted";
+              more.textContent = `+${fileKeys.length - 3}`;
+              pills.appendChild(more);
+            }
+            card.appendChild(pills);
+          }
+
+          li.appendChild(card);
           projectsList.appendChild(li);
         });
       }
@@ -2540,6 +2718,7 @@
         starterView.classList.toggle("hidden", hist.length > 0);
         historyList.classList.toggle("hidden", hist.length === 0);
         btnClearHistory.classList.toggle("hidden", hist.length === 0);
+        btnClearHistory.classList.toggle("inline-flex", hist.length > 0);
         historyList.innerHTML = "";
 
         hist.forEach((item, idx) => {
@@ -2628,18 +2807,21 @@
       function syncComposerState() {
         const p = getActiveProject();
         const hasFiles = Boolean(p && sortedFileKeys(p.files).length > 0);
+        const pageCount = p ? sortedFileKeys(p.files).length : 0;
         const hasTarget = Boolean(selectedTarget) && hasFiles;
 
+        sidebarHeading.textContent = p ? p.name : "New Project";
+
         if (!hasFiles) {
-          sidebarHeading.textContent = "Start building";
-          sidebarSubheading.textContent = "Create a multi-page site in this project";
+          sidebarSubheading.textContent = "Empty project · click to switch";
           composerInput.placeholder = "Describe a multi-page website...";
           sendLabel.textContent = "Create";
           composerHint.textContent = "Enter to send";
           btnRegenerate.classList.add("hidden"); btnRegenerate.classList.remove("inline-flex");
         } else {
-          sidebarHeading.textContent = `Editing ${p.activeFile}`;
-          sidebarSubheading.textContent = hasTarget ? "Updating just the selected part" : `${sortedFileKeys(p.files).length} page(s) in project`;
+          sidebarSubheading.textContent = hasTarget
+            ? `Targeting ${selectedTarget.label || p.activeFile}`
+            : `${p.activeFile} · ${pageCount} page${pageCount > 1 ? "s" : ""}`;
           composerInput.placeholder = hasTarget ? `How should we update ${selectedTarget.label}?` : "Ask to edit this page or add a new page...";
           sendLabel.textContent = "Send";
           composerHint.textContent = "Shift+Enter for new line";
@@ -2699,8 +2881,23 @@
         }
       }
 
-      function showError(msg) { errorMessage.textContent = msg; errorBanner.classList.remove("hidden"); errorBanner.classList.add("flex"); }
-      function clearError() { errorBanner.classList.add("hidden"); errorBanner.classList.remove("flex"); errorMessage.textContent = ""; }
+      function showError(titleOrMsg, detail, retryable) {
+        const hasDetail = typeof detail === "string" && detail.trim().length > 0;
+        errorTitle.textContent = hasDetail ? titleOrMsg : "Couldn't finish that";
+        errorMessage.textContent = hasDetail ? detail : String(titleOrMsg || "Please try again in a moment.");
+        const showRetry = Boolean(retryable && lastRequestArgs);
+        errorActions.classList.toggle("hidden", !showRetry);
+        errorActions.classList.toggle("flex", showRetry);
+        errorBanner.classList.remove("hidden");
+        errorBanner.classList.add("flex");
+      }
+      function clearError() {
+        errorBanner.classList.add("hidden");
+        errorBanner.classList.remove("flex");
+        errorActions.classList.add("hidden");
+        errorActions.classList.remove("flex");
+        errorMessage.textContent = "";
+      }
       function getCsrfToken() {
         const input = document.querySelector("#csrf-form input[name='csrfmiddlewaretoken']");
         if (input && input.value) return input.value;
@@ -2714,11 +2911,15 @@
         const p = getActiveProject();
         if (!p) return;
         const cleanPrompt = (prompt || "").trim();
-        if (!cleanPrompt) { showError(mode === "edit" ? "Tell me what to change." : "Describe the website you want to build."); return; }
+        if (!cleanPrompt) {
+          showError("Nothing to send yet", mode === "edit" ? "Tell me what you'd like to change first." : "Describe the website you want to build.", false);
+          return;
+        }
 
         const projectIdSnapshot = p.id;
         const effectiveTarget = mode === "edit" ? (target || null) : null;
         const effectiveKind = effectiveTarget ? "targeted" : (uiKind || mode);
+        lastRequestArgs = { prompt: cleanPrompt, mode, uiKind, target: effectiveTarget };
         clearError();
         setBusy(true, effectiveKind);
 
@@ -2739,9 +2940,21 @@
             body: JSON.stringify(body),
           });
           const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || `Server error (${response.status}).`);
+          if (!response.ok) {
+            const err = new Error(data.detail || data.error || "Please try again in a moment.");
+            err.friendlyTitle = data.error || "Something went wrong";
+            err.friendlyDetail = data.detail || "We couldn't complete this request right now. Please try again shortly.";
+            err.retryable = data.retryable !== false;
+            throw err;
+          }
           if (!data.files || !Array.isArray(data.files) || data.files.length === 0) {
-            if (!data.html) throw new Error("No HTML returned by the server.");
+            if (!data.html) {
+              const err = new Error("Incomplete response");
+              err.friendlyTitle = "Incomplete response";
+              err.friendlyDetail = "The AI didn't return usable page code this time. Please try again.";
+              err.retryable = true;
+              throw err;
+            }
           }
 
           const targetProj = projects.find((x) => x.id === projectIdSnapshot);
@@ -2785,6 +2998,7 @@
           targetProj.updatedAt = new Date().toISOString();
           saveProjects();
 
+          lastRequestArgs = null;
           if (activeProjectId === targetProj.id) {
             clearSelection(false);
             renderActiveProject(true);
@@ -2795,7 +3009,13 @@
             renderProjectsRail();
           }
         } catch (err) {
-          showError(err && err.message ? err.message : "Something went wrong. Please try again.");
+          if (err && err.friendlyTitle) {
+            showError(err.friendlyTitle, err.friendlyDetail, err.retryable);
+          } else if (err && /failed to fetch|networkerror|load failed/i.test(String(err.message || ""))) {
+            showError("Connection interrupted", "Couldn't reach the server. Check that Django is running and try again.", true);
+          } else {
+            showError("Something went wrong", "We couldn't finish that request right now. Please try again shortly.", true);
+          }
         } finally {
           setBusy(false, effectiveKind);
         }
@@ -2866,25 +3086,35 @@
       }
 
       /* ========= Events ========= */
-      btnToggleProjects.addEventListener("click", () => setProjectsRailOpen(!projectsRailOpen));
-      projectsBackdrop.addEventListener("click", () => setProjectsRailOpen(false));
-      btnNewProject.addEventListener("click", () => {
+      function handleCreateNewProject() {
         createProject("New Project");
         clearSelection(false);
         clearError();
         composerInput.value = "";
         composerInput.style.height = "auto";
+        setSidebarOpen(true);
+        setSidebarView("chat");
         renderActiveProject(false);
-        if (window.innerWidth < 1280) setProjectsRailOpen(false);
         composerInput.focus();
-      });
+      }
+
+      btnToggleProjects.addEventListener("click", () => setSidebarOpen(!sidebarOpen));
+      btnProjectsExpand.addEventListener("click", () => setSidebarView(sidebarView === "projects" ? "chat" : "projects"));
+      btnProjectsPill.addEventListener("click", () => setSidebarView(sidebarView === "projects" ? "chat" : "projects"));
+      btnBackToChat.addEventListener("click", () => setSidebarView("chat"));
+      btnNewProject.addEventListener("click", handleCreateNewProject);
+      btnNewProjectInline.addEventListener("click", handleCreateNewProject);
       projectSearch.addEventListener("input", renderProjectsRail);
       btnProjectBreadcrumb.addEventListener("click", () => {
         const p = getActiveProject();
         if (!p) return;
-        setProjectsRailOpen(true);
+        setSidebarOpen(true);
+        setSidebarView("projects");
         renamingProjectId = p.id;
         renderProjectsRail();
+      });
+      btnRetryRequest.addEventListener("click", () => {
+        if (lastRequestArgs && !isBusy) requestTemplate(lastRequestArgs);
       });
 
       btnAddFile.addEventListener("click", () => {
@@ -3004,7 +3234,9 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeThemePopover(); closeDevicePopover(); newFileForm.classList.add("hidden");
-          if (selectedTarget) clearSelection(true);
+          if (renamingProjectId) { renamingProjectId = null; renderProjectsRail(); }
+          else if (sidebarView === "projects") setSidebarView("chat");
+          else if (selectedTarget) clearSelection(true);
           else if (selectMode !== "off") setSelectMode("off");
         }
       });
@@ -3047,7 +3279,6 @@
         if (resizeRaf) cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(() => {
           if (getActiveHtml() && activeTab === "preview") applyViewportLayout();
-          if (window.innerWidth >= 1280) projectsBackdrop.classList.add("hidden");
         });
       });
 
@@ -3055,7 +3286,8 @@
       setTheme(currentTheme);
       renderDeviceOptions();
       loadProjects();
-      setProjectsRailOpen(projectsRailOpen);
+      setSidebarOpen(true);
+      setSidebarView("chat");
       setTab("preview");
       setSelectMode("off");
       setCodeViewMode("select");
