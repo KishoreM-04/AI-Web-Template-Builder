@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Webloom — AI Web Studio</title>
   <script>
     (function () {
@@ -476,7 +476,7 @@
       100% { transform: translateX(260%); }
     }
     .toolbar-progress-track {
-      position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
       overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
     }
     .toolbar-progress-track.is-active { opacity: 1; }
@@ -550,6 +550,12 @@
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; }
 
+    /* Full dynamic viewport height for mobile browser bars & keyboards */
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+    }
+
     /* Unified Sidebar View Toggle */
     .project-monogram {
       display: inline-flex;
@@ -561,24 +567,110 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
     }
 
+    /* Mobile Bottom Navigation (ChatGPT App style) */
+    .mobile-nav {
+      background-color: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+    }
+    .mobile-nav-btn {
+      color: var(--text-muted);
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+    .mobile-nav-btn.is-active {
+      color: var(--accent-text);
+    }
+    .mobile-nav-btn.is-active .mobile-nav-pill {
+      background-color: var(--accent-soft);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile / Tablet (< 1024px): single full-screen pane driven by data-mobile-pane */
     @media (max-width: 1023px) {
-      #sidebar-panel { max-height: 48vh; }
+      #sidebar-panel,
+      #workspace-main {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        border-right: 0 !important;
+        border-bottom: 0 !important;
+      }
+      body[data-mobile-pane="chat"] #workspace-main,
+      body[data-mobile-pane="projects"] #workspace-main {
+        display: none !important;
+      }
+      body[data-mobile-pane="preview"] #sidebar-panel,
+      body[data-mobile-pane="code"] #sidebar-panel {
+        display: none !important;
+      }
+      body[data-mobile-pane="chat"] #sidebar-panel,
+      body[data-mobile-pane="projects"] #sidebar-panel,
+      body[data-mobile-pane="preview"] #workspace-main,
+      body[data-mobile-pane="code"] #workspace-main {
+        display: flex !important;
+      }
+      /* Prevent iOS auto-zoom when focusing inputs */
+      #composer-input,
+      #float-edit-input,
+      #project-search,
+      #new-file-input {
+        font-size: 16px;
+      }
+      /* ChatGPT-style single-row scrollable suggestion chips on phone */
+      #suggestions-global,
+      #suggestions-target {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+      #suggestions-global > button,
+      #suggestions-target > button {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+    }
+
+    /* Mobile IDE Explorer slide-over drawer (< 768px) */
+    @media (max-width: 767px) {
+      #ide-explorer-panel {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        width: min(240px, 78vw);
+        transform: translateX(-100%);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: var(--shadow-popover);
+      }
+      #ide-explorer-panel.is-open {
+        transform: translateX(0);
+      }
+      #ide-explorer-backdrop.is-open {
+        display: block;
+      }
     }
   </style>
 </head>
-<body class="h-screen overflow-hidden font-sans antialiased">
+<body class="app-shell overflow-hidden font-sans antialiased" data-mobile-pane="chat">
   <form id="csrf-form" class="hidden" aria-hidden="true">{% csrf_token %}</form>
 
-  <div class="flex h-screen flex-col">
+  <div class="app-shell flex flex-col">
     <!-- Top Studio Header -->
-    <header class="surface z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b px-3 sm:px-4">
+    <header class="surface z-40 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-2.5 sm:h-14 sm:gap-3 sm:px-4">
       <div class="flex min-w-0 items-center gap-2">
-        <!-- Toggle Unified Sidebar -->
+        <!-- Desktop Toggle Unified Sidebar -->
         <button
           id="btn-toggle-projects"
           type="button"
           title="Toggle sidebar"
-          class="btn-ghost-theme inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition"
+          class="btn-ghost-theme hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg transition lg:inline-flex"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -603,8 +695,8 @@
           <button
             id="btn-project-breadcrumb"
             type="button"
-            title="Click to rename active project"
-            class="btn-ghost-theme max-w-[160px] truncate rounded-md px-1.5 py-0.5 text-[13px] font-medium text-theme-primary transition sm:max-w-[220px]"
+            title="Click to switch or rename project"
+            class="btn-ghost-theme max-w-[140px] truncate rounded-md px-1.5 py-0.5 text-[13px] font-semibold text-theme-primary transition sm:max-w-[220px] sm:font-medium"
           >
             Untitled Project
           </button>
@@ -619,8 +711,8 @@
         </div>
       </div>
 
-      <!-- Center View Switcher -->
-      <div class="surface-2 inline-flex shrink-0 rounded-xl border p-0.5" role="tablist" aria-label="Workspace view">
+      <!-- Desktop Center View Switcher (mobile uses bottom tab bar) -->
+      <div class="surface-2 hidden shrink-0 rounded-xl border p-0.5 lg:inline-flex" role="tablist" aria-label="Workspace view">
         <button
           id="tab-preview"
           type="button"
@@ -972,7 +1064,7 @@
         </aside>
 
         <!-- Right Stage: Live Preview OR IDE Code Explorer -->
-        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <main id="workspace-main" class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <!-- Floating Non-Blocking Status Pill -->
           <div
             id="working-pill"
@@ -984,7 +1076,7 @@
           </div>
 
           <!-- Preview Toolbar -->
-          <div id="studio-toolbar" class="surface border-theme relative z-20 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-4">
+          <div id="studio-toolbar" class="surface border-theme relative z-20 flex min-h-[44px] shrink-0 flex-wrap items-center justify-between gap-2 overflow-visible border-b px-2.5 py-1.5 sm:px-4 lg:h-11 lg:flex-nowrap lg:py-0">
             <div class="flex min-w-0 items-center gap-1.5">
               <div class="surface-2 hidden items-center rounded-lg border p-0.5 sm:inline-flex" role="group" aria-label="Device category">
                 <button type="button" data-cat="fluid" title="Fluid Full Width" class="cat-btn pill-active rounded-md p-1.5 transition">
@@ -1055,7 +1147,7 @@
           </div>
 
           <!-- Multi-page Switcher Bar in Preview (shown when project has files) -->
-          <div id="preview-pages-bar" class="surface-2 border-theme slim-scroll hidden shrink-0 items-center gap-1 overflow-x-auto border-b px-3 py-1.5"></div>
+          <div id="preview-pages-bar" class="surface-2 border-theme no-scrollbar hidden shrink-0 items-center gap-1 overflow-x-auto border-b px-3 py-1.5"></div>
 
           <!-- Live Preview Pane -->
           <div id="preview-pane" class="canvas-dots slim-scroll relative flex min-h-0 flex-1 flex-col items-center overflow-auto p-4 sm:p-6">
@@ -1126,8 +1218,11 @@
 
           <!-- IDE-Style Inspect & Code Pane -->
           <div id="code-pane" class="code-shell relative hidden min-h-0 flex-1 flex-row overflow-hidden">
+            <!-- Mobile Explorer Backdrop -->
+            <div id="ide-explorer-backdrop" class="absolute inset-0 z-20 hidden bg-black/45 md:hidden"></div>
+
             <!-- IDE File Explorer Sidebar -->
-            <div class="code-explorer flex w-[188px] shrink-0 flex-col border-r sm:w-[210px]">
+            <div id="ide-explorer-panel" class="code-explorer flex w-[188px] shrink-0 flex-col border-r sm:w-[210px]">
               <div class="flex h-9 shrink-0 items-center justify-between border-b px-3" style="border-color: var(--code-border);">
                 <span class="text-[10.5px] font-semibold uppercase tracking-wider" style="color: var(--code-muted);">Explorer</span>
                 <button
@@ -1156,8 +1251,18 @@
             <!-- IDE Editor Main Column -->
             <div class="flex min-h-0 min-w-0 flex-1 flex-col">
               <!-- Open File Tabs Strip -->
-              <div class="code-tabs-bar flex h-9 shrink-0 items-stretch justify-between border-b">
-                <div id="ide-tabs-strip" class="slim-scroll flex min-w-0 flex-1 items-stretch overflow-x-auto"></div>
+              <div class="code-tabs-bar flex h-10 shrink-0 items-stretch justify-between border-b sm:h-9">
+                <button
+                  id="btn-toggle-explorer"
+                  type="button"
+                  title="Toggle files"
+                  class="flex shrink-0 items-center gap-1 border-r px-2.5 text-[11px] font-medium text-slate-300 transition hover:bg-white/5 hover:text-white md:hidden"
+                  style="border-color: var(--code-border);"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  <span>Files</span>
+                </button>
+                <div id="ide-tabs-strip" class="slim-scroll flex min-w-0 flex-1 items-stretch overflow-x-auto no-scrollbar"></div>
                 <div class="flex shrink-0 items-center gap-1.5 border-l px-2.5" style="border-color: var(--code-border);">
                   <span id="code-stats" class="hidden font-mono text-[10px] sm:inline" style="color: var(--code-muted);">0 lines</span>
                   <button id="code-mode-select" type="button" class="rounded bg-white/15 px-2 py-0.5 text-[10.5px] font-medium text-white">Select</button>
@@ -1212,6 +1317,38 @@
           </div>
         </main>
     </div>
+
+    <!-- ChatGPT-Style Mobile Bottom Navigation (< 1024px) -->
+    <nav id="mobile-bottom-nav" class="mobile-nav z-40 grid shrink-0 grid-cols-4 px-2 pt-1 lg:hidden" aria-label="Mobile workspace navigation">
+      <button type="button" data-mobile-nav="chat" class="mobile-nav-btn is-active flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10.5px] font-medium">
+        <span class="mobile-nav-pill flex h-7 w-11 items-center justify-center rounded-full transition">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </span>
+        <span>Chat</span>
+      </button>
+
+      <button type="button" data-mobile-nav="preview" class="mobile-nav-btn relative flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10.5px] font-medium">
+        <span class="mobile-nav-pill relative flex h-7 w-11 items-center justify-center rounded-full transition">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span id="mobile-preview-dot" class="pulse-dot absolute right-2 top-1 hidden h-2 w-2 rounded-full" style="background-color: var(--accent);"></span>
+        </span>
+        <span>Preview</span>
+      </button>
+
+      <button type="button" data-mobile-nav="code" class="mobile-nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10.5px] font-medium">
+        <span class="mobile-nav-pill flex h-7 w-11 items-center justify-center rounded-full transition">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </span>
+        <span>Code</span>
+      </button>
+
+      <button type="button" data-mobile-nav="projects" class="mobile-nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10.5px] font-medium">
+        <span class="mobile-nav-pill flex h-7 w-11 items-center justify-center rounded-full transition">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </span>
+        <span>Projects</span>
+      </button>
+    </nav>
   </div>
 
   <script>
@@ -1288,6 +1425,7 @@
       let activeProjectId = null;
       let sidebarOpen = true;
       let sidebarView = "chat"; // "chat" | "projects"
+      let mobilePane = "chat"; // "chat" | "preview" | "code" | "projects"
       let lastRequestArgs = null;
       let renamingProjectId = null;
       let deletingProjectId = null;
@@ -1419,6 +1557,10 @@
       const deviceBezelBottom = document.getElementById("device-bezel-bottom");
       const previewIframe = document.getElementById("preview-iframe");
 
+      const btnToggleExplorer = document.getElementById("btn-toggle-explorer");
+      const ideExplorerPanel = document.getElementById("ide-explorer-panel");
+      const ideExplorerBackdrop = document.getElementById("ide-explorer-backdrop");
+      const mobilePreviewDot = document.getElementById("mobile-preview-dot");
       const btnAddFile = document.getElementById("btn-add-file");
       const newFileForm = document.getElementById("new-file-form");
       const newFileInput = document.getElementById("new-file-input");
@@ -1508,7 +1650,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>${pretty}</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
 </head>
@@ -1713,6 +1855,30 @@
         }
       }
 
+      function setMobilePane(pane) {
+        mobilePane = pane;
+        document.body.setAttribute("data-mobile-pane", pane);
+        document.querySelectorAll("[data-mobile-nav]").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.getAttribute("data-mobile-nav") === pane);
+        });
+        if (pane === "preview") {
+          mobilePreviewDot.classList.add("hidden");
+          setTab("preview");
+          if (getActiveHtml()) requestAnimationFrame(() => applyViewportLayout());
+        } else if (pane === "code") {
+          setTab("code");
+        } else if (pane === "projects") {
+          setSidebarView("projects");
+        } else {
+          setSidebarView("chat");
+        }
+      }
+
+      function setExplorerDrawerOpen(open) {
+        ideExplorerPanel.classList.toggle("is-open", open);
+        ideExplorerBackdrop.classList.toggle("is-open", open);
+      }
+
       function setSidebarView(view) {
         sidebarView = view === "projects" ? "projects" : "chat";
         const isProjects = sidebarView === "projects";
@@ -1726,6 +1892,14 @@
           : "btn-outline-theme inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium transition";
         if (isProjects) {
           renderProjectsRail();
+        }
+        if (window.innerWidth < 1024 && (mobilePane === "chat" || mobilePane === "projects")) {
+          const next = isProjects ? "projects" : "chat";
+          mobilePane = next;
+          document.body.setAttribute("data-mobile-pane", next);
+          document.querySelectorAll("[data-mobile-nav]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.getAttribute("data-mobile-nav") === next);
+          });
         }
       }
 
@@ -2030,7 +2204,10 @@
           const li = document.createElement("li");
           const row = document.createElement("div");
           row.className = "ide-file-item group flex cursor-pointer items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-[12px] " + (active ? "is-active" : "");
-          row.addEventListener("click", () => setActiveFile(fname, false));
+          row.addEventListener("click", () => {
+            setActiveFile(fname, false);
+            if (window.innerWidth < 768) setExplorerDrawerOpen(false);
+          });
 
           const left = document.createElement("div");
           left.className = "flex min-w-0 items-center gap-1.5";
@@ -2759,6 +2936,20 @@
             btn.appendChild(fRow);
           }
 
+          if (isActive && sortedFileKeys(p.files).length > 0) {
+            const viewRow = document.createElement("div");
+            viewRow.className = "mt-2 flex items-center justify-end lg:hidden";
+            const viewBtn = document.createElement("span");
+            viewBtn.className = "badge-accent inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold";
+            viewBtn.textContent = "Open preview →";
+            viewBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              setMobilePane("preview");
+            });
+            viewRow.appendChild(viewBtn);
+            btn.appendChild(viewRow);
+          }
+
           btn.addEventListener("click", () => {
             p.files = JSON.parse(JSON.stringify(item.files || {}));
             p.activeFile = item.activeFile && p.files[item.activeFile] ? item.activeFile : (sortedFileKeys(p.files)[0] || "index.html");
@@ -3005,6 +3196,9 @@
             composerInput.value = "";
             composerInput.style.height = "auto";
             floatEditInput.value = "";
+            if (window.innerWidth < 1024 && mobilePane !== "preview") {
+              mobilePreviewDot.classList.remove("hidden");
+            }
           } else {
             renderProjectsRail();
           }
@@ -3093,7 +3287,8 @@
         composerInput.value = "";
         composerInput.style.height = "auto";
         setSidebarOpen(true);
-        setSidebarView("chat");
+        if (window.innerWidth < 1024) setMobilePane("chat");
+        else setSidebarView("chat");
         renderActiveProject(false);
         composerInput.focus();
       }
@@ -3105,11 +3300,16 @@
       btnNewProject.addEventListener("click", handleCreateNewProject);
       btnNewProjectInline.addEventListener("click", handleCreateNewProject);
       projectSearch.addEventListener("input", renderProjectsRail);
+      document.querySelectorAll("[data-mobile-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => setMobilePane(btn.getAttribute("data-mobile-nav")));
+      });
+      btnToggleExplorer.addEventListener("click", () => setExplorerDrawerOpen(!ideExplorerPanel.classList.contains("is-open")));
+      ideExplorerBackdrop.addEventListener("click", () => setExplorerDrawerOpen(false));
       btnProjectBreadcrumb.addEventListener("click", () => {
         const p = getActiveProject();
         if (!p) return;
         setSidebarOpen(true);
-        setSidebarView("projects");
+        setMobilePane("projects");
         renamingProjectId = p.id;
         renderProjectsRail();
       });
@@ -3231,9 +3431,11 @@
         saveProjects(); clearSelection(false); renderActiveProject(false);
       });
 
+      // Also hide explorer drawer cleanly on Escape
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeThemePopover(); closeDevicePopover(); newFileForm.classList.add("hidden");
+          setExplorerDrawerOpen(false);
           if (renamingProjectId) { renamingProjectId = null; renderProjectsRail(); }
           else if (sidebarView === "projects") setSidebarView("chat");
           else if (selectedTarget) clearSelection(true);
@@ -3278,6 +3480,11 @@
       window.addEventListener("resize", () => {
         if (resizeRaf) cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(() => {
+          if (window.innerWidth >= 1024 && !sidebarOpen) {
+            setSidebarOpen(false);
+          } else if (window.innerWidth >= 1024 && sidebarOpen) {
+            setSidebarOpen(true);
+          }
           if (getActiveHtml() && activeTab === "preview") applyViewportLayout();
         });
       });
@@ -3289,6 +3496,8 @@
       setSidebarOpen(true);
       setSidebarView("chat");
       setTab("preview");
+      if (window.innerWidth < 1024) setMobilePane("chat");
+      else document.body.setAttribute("data-mobile-pane", "chat");
       setSelectMode("off");
       setCodeViewMode("select");
       renderActiveProject(false);
