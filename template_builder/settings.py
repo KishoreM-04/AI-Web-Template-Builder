@@ -13,7 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load environment variables from .env in project root
 load_dotenv(BASE_DIR / ".env")
 
-DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("1", "true", "yes")
+DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
 
 _INSECURE_DEV_SECRET_KEY = "django-insecure-local-dev-change-me-webloom-template-builder"
 _env_secret_key = os.getenv("DJANGO_SECRET_KEY", "").strip()
