@@ -367,14 +367,25 @@
     }
 
     .composer-card {
+      container-type: inline-size;
       background-color: var(--bg-surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-composer);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+    @container (max-width: 315px) {
+      .composer-hint-text { display: none !important; }
+    }
     .composer-card:focus-within {
       border-color: var(--accent-border);
       box-shadow: var(--shadow-composer), 0 0 0 3px var(--accent-soft);
+    }
+    .composer-card.is-drag-over,
+    .quick-replace-drop.is-drag-over {
+      border-color: var(--accent) !important;
+      border-style: dashed !important;
+      background-color: var(--accent-soft) !important;
+      box-shadow: 0 0 0 3px var(--accent-soft) !important;
     }
 
     .pill-active {
@@ -513,7 +524,35 @@
       100% { opacity: 0; }
     }
     .iframe-reveal-layer {
-      position: relative; flex: 1; width: 100%; min-height: 0; display: flex; overflow: hidden; background-color: #ffffff;
+      position: relative; flex: 0 0 auto; display: block; overflow: hidden; background-color: #ffffff;
+    }
+    #preview-iframe {
+      display: block; border: 0; background-color: #ffffff;
+    }
+    #iframe-shell {
+      box-sizing: content-box !important;
+      flex: 0 0 auto;
+    }
+    /* Toast notifications */
+    .toast-stack {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+    @media (max-width: 1023px) {
+      .toast-stack {
+        right: 12px;
+        left: 12px;
+        bottom: 72px;
+        max-width: none;
+        align-items: center;
+      }
     }
     .iframe-reveal-layer.is-revealing #preview-iframe {
       animation: aiClipReveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -933,25 +972,25 @@
               </div>
             </div>
 
-            <!-- Starter Prompts -->
-            <div id="starter-view" class="flex flex-1 flex-col justify-center gap-3.5 py-2">
+            <!-- Starter Prompts (Single-page default + 1 optional multi-page) -->
+            <div id="starter-view" class="flex flex-1 flex-col justify-center gap-3 py-2">
               <div class="px-1">
                 <h3 class="text-[15px] font-semibold tracking-tight text-theme-primary">
                   What shall we build?
                 </h3>
                 <p class="mt-1 text-[12.5px] leading-relaxed text-theme-secondary">
-                  Describe a full multi-page website or pick an example to start.
+                  Starts with one responsive page by default—ask for multiple pages anytime.
                 </p>
               </div>
 
               <div class="space-y-2">
-                <button type="button" data-preset="cafe" class="preset-btn btn-outline-theme flex w-full items-start gap-2.5 rounded-2xl p-2.5 text-left transition">
+                <button type="button" data-preset="bakery" class="preset-btn btn-outline-theme flex w-full items-start gap-2.5 rounded-2xl p-2.5 text-left transition">
                   <span class="surface-2 border-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-theme-secondary">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>
                   </span>
                   <div class="min-w-0">
-                    <p class="text-[12.5px] font-semibold text-theme-primary">Coffee café (4 pages)</p>
-                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">Home, Menu, Our Story &amp; Contact</p>
+                    <p class="text-[12.5px] font-semibold text-theme-primary">Artisan bakery</p>
+                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">Single page · Hero, Menu, About &amp; Contact</p>
                   </div>
                 </button>
 
@@ -960,8 +999,8 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>
                   </span>
                   <div class="min-w-0">
-                    <p class="text-[12.5px] font-semibold text-theme-primary">Designer portfolio (4 pages)</p>
-                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">Home, Work, About &amp; Contact</p>
+                    <p class="text-[12.5px] font-semibold text-theme-primary">Designer portfolio</p>
+                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">Single page · Intro, Work, About &amp; Contact</p>
                   </div>
                 </button>
 
@@ -970,8 +1009,21 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                   </span>
                   <div class="min-w-0">
-                    <p class="text-[12.5px] font-semibold text-theme-primary">SaaS site (4 pages)</p>
-                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">Home, Features, Pricing &amp; Contact</p>
+                    <p class="text-[12.5px] font-semibold text-theme-primary">SaaS product launch</p>
+                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">Single page · Hero, Features, Pricing &amp; FAQ</p>
+                  </div>
+                </button>
+
+                <button type="button" data-preset="multipage_cafe" class="preset-btn btn-outline-theme flex w-full items-start gap-2.5 rounded-2xl p-2.5 text-left transition">
+                  <span class="surface-2 border-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-theme-secondary">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <p class="text-[12.5px] font-semibold text-theme-primary">Multi-page café</p>
+                      <span class="surface-3 rounded px-1.5 py-0.5 text-[9.5px] font-semibold text-theme-muted">Optional</span>
+                    </div>
+                    <p class="mt-0.5 text-[11px] leading-snug text-theme-muted">4 linked pages · Home, Menu, Story &amp; Contact</p>
                   </div>
                 </button>
               </div>
@@ -979,24 +1031,61 @@
 
             <ul id="history-list" class="hidden space-y-2"></ul>
 
-            <!-- Live Non-Blocking Thinking Bubble -->
-            <div id="thinking-bubble" class="surface-2 border-theme pop-in hidden items-center gap-2.5 rounded-2xl border px-3 py-2.5">
-              <span class="ai-orb h-4 w-4 shrink-0 rounded-full"></span>
-              <div class="min-w-0 flex-1">
-                <p id="thinking-bubble-title" class="truncate text-xs font-medium text-theme-primary">Working on it...</p>
-                <p class="text-[10.5px] text-theme-muted">Keep exploring pages while I work</p>
+            <!-- Storage Warning Banner (shown if IndexedDB fails) -->
+            <div id="storage-warning" class="alert-warn hidden items-start justify-between gap-2 rounded-2xl p-3 text-xs" role="status">
+              <div class="min-w-0">
+                <p class="font-semibold">Saving unavailable</p>
+                <p id="storage-warning-msg" class="mt-0.5 leading-relaxed opacity-90">Changes may not survive a page refresh in this browser mode.</p>
               </div>
-              <span id="thinking-timer" class="font-mono text-[10px] text-theme-muted">0s</span>
+              <button id="btn-dismiss-storage-warn" type="button" class="rounded-lg p-1 opacity-70 hover:bg-black/10 hover:opacity-100" aria-label="Dismiss warning">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+
+            <!-- Live Non-Blocking Progress Card (Real Request Stages + Elapsed + Cancel) -->
+            <div id="thinking-bubble" class="surface-2 border-theme pop-in hidden flex-col gap-2.5 rounded-2xl border px-3.5 py-3">
+              <div class="flex items-center gap-2.5">
+                <span class="ai-orb h-4 w-4 shrink-0 rounded-full"></span>
+                <div class="min-w-0 flex-1">
+                  <p id="thinking-bubble-title" class="truncate text-xs font-semibold text-theme-primary">Working on it...</p>
+                  <p id="thinking-bubble-sub" class="truncate text-[10.5px] text-theme-muted">Running in background — type to queue next</p>
+                </div>
+                <span id="thinking-timer" class="shrink-0 font-mono text-[10px] text-theme-muted">0s</span>
+                <button
+                  id="btn-stop-bubble"
+                  type="button"
+                  title="Cancel generation"
+                  class="shrink-0 whitespace-nowrap rounded-lg bg-rose-500/15 px-2 py-1 text-[10.5px] font-semibold text-rose-500 transition hover:bg-rose-500/25"
+                >
+                  Cancel
+                </button>
+              </div>
+              <ul id="progress-steps" class="space-y-1 pl-0.5 text-[10.5px]">
+                <li data-step="prepare" class="flex items-center gap-1.5 text-theme-muted"><span class="step-dot h-1.5 w-1.5 rounded-full bg-current opacity-40"></span><span class="step-label">Preparing request</span></li>
+                <li data-step="server" class="flex items-center gap-1.5 text-theme-muted"><span class="step-dot h-1.5 w-1.5 rounded-full bg-current opacity-40"></span><span class="step-label">Connecting to server</span></li>
+                <li data-step="generate" class="flex items-center gap-1.5 text-theme-muted"><span class="step-dot h-1.5 w-1.5 rounded-full bg-current opacity-40"></span><span class="step-label">Generating with AI</span></li>
+                <li data-step="validate" class="flex items-center gap-1.5 text-theme-muted"><span class="step-dot h-1.5 w-1.5 rounded-full bg-current opacity-40"></span><span class="step-label">Validating HTML</span></li>
+                <li data-step="save" class="flex items-center gap-1.5 text-theme-muted"><span class="step-dot h-1.5 w-1.5 rounded-full bg-current opacity-40"></span><span class="step-label">Saving work</span></li>
+              </ul>
             </div>
           </div>
 
           <!-- Unified Composer Dock -->
           <div class="border-theme shrink-0 space-y-2 border-t px-3.5 pb-3.5 pt-2.5">
-            <div id="suggestions-global" class="hidden flex-wrap gap-1.5">
-              <button type="button" data-quick-edit="Add a new separate contact.html page with a contact form, map placeholder, and email info, and link it in the navbar of all pages." class="quick-edit-btn btn-outline-theme rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">+ Contact page</button>
-              <button type="button" data-quick-edit="Add a new separate pricing.html page with 3 clear plans and FAQ accordion, and link it in the navbar of all pages." class="quick-edit-btn btn-outline-theme rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">+ Pricing page</button>
-              <button type="button" data-quick-edit="Restyle all pages in the project with a sleek dark mode palette while keeping every link and section intact." class="quick-edit-btn btn-outline-theme rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">Dark theme</button>
-              <button type="button" data-quick-edit="Add a warm 3-card testimonials section to the current page matching the existing style." class="quick-edit-btn btn-outline-theme rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">+ Testimonials</button>
+            <!-- Queued Prompts List -->
+            <div id="queue-panel" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between px-1">
+                <span id="queue-count-label" class="text-[10.5px] font-semibold text-theme-muted">Queued (0)</span>
+                <button id="btn-clear-queue" type="button" class="whitespace-nowrap text-[10.5px] font-medium text-theme-muted transition hover:text-theme-primary">Clear queue</button>
+              </div>
+              <ul id="queue-list" class="slim-scroll max-h-24 space-y-1 overflow-y-auto"></ul>
+            </div>
+
+            <div id="suggestions-global" class="hidden flex-wrap gap-1.5 no-scrollbar">
+              <button type="button" data-quick-edit="Add a warm 3-card customer testimonials section matching the current style with an anchor link." class="quick-edit-btn btn-outline-theme whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">+ Testimonials</button>
+              <button type="button" data-quick-edit="Add a clean 3-tier pricing section with an anchor link matching the current design." class="quick-edit-btn btn-outline-theme whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">+ Pricing</button>
+              <button type="button" data-quick-edit="Restyle the site in a sleek dark theme with strong contrast while preserving all content." class="quick-edit-btn btn-outline-theme whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">Dark theme</button>
+              <button type="button" data-quick-edit="Add a new separate contact.html page with a contact form and link it in the navbar of all pages." class="quick-edit-btn btn-outline-theme whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">+ Contact page</button>
             </div>
             <div id="suggestions-target" class="hidden flex-wrap gap-1.5">
               <button type="button" data-quick-edit="Rewrite the copy here so it feels sharper, clearer, and more engaging." class="quick-edit-btn btn-outline-theme rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">Sharper copy</button>
@@ -1005,7 +1094,7 @@
               <button type="button" data-quick-edit="Simplify this part so it feels lighter and more compact." class="quick-edit-btn btn-outline-theme rounded-full px-2.5 py-1 text-[10.5px] font-medium text-theme-secondary transition hover:text-theme-primary">Simplify</button>
             </div>
 
-            <div class="composer-card rounded-2xl p-2">
+            <div id="composer-card" class="composer-card rounded-2xl p-2">
               <div id="composer-target-chip" class="badge-accent pop-in mb-1.5 hidden items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
                 <div class="flex min-w-0 items-center gap-1.5">
                   <span class="pulse-dot h-2 w-2 shrink-0 rounded-full" style="background-color: var(--accent);"></span>
@@ -1018,45 +1107,74 @@
                 </button>
               </div>
 
+              <!-- Attached Prompt Images Strip (Click Attach, Paste Ctrl+V, or Drag & Drop) -->
+              <div id="composer-attachments" class="slim-scroll mb-1.5 hidden items-center gap-2 overflow-x-auto pb-1"></div>
+
               <textarea
                 id="composer-input"
                 rows="2"
-                placeholder="Describe a multi-page website..."
+                placeholder="Describe your page, or paste/drop a logo or photo..."
                 class="w-full resize-none bg-transparent px-1.5 py-1 text-[13px] leading-relaxed text-theme-primary placeholder:text-theme-muted focus:outline-none"
                 style="max-height: 140px;"
               ></textarea>
 
               <div class="mt-1.5 flex items-center justify-between gap-2 px-0.5">
-                <div class="flex items-center gap-1">
+                <div class="flex min-w-0 items-center gap-1 overflow-hidden">
+                  <button
+                    id="btn-attach-prompt-image"
+                    type="button"
+                    title="Attach logo or photo (PNG, JPG, WebP)"
+                    aria-label="Attach image to prompt"
+                    class="btn-ghost-theme inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition hover:text-theme-primary"
+                  >
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                      <circle cx="9" cy="9" r="2"></circle>
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                    </svg>
+                  </button>
+                  <input id="input-prompt-image" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
                   <button
                     id="btn-regenerate"
                     type="button"
-                    title="Regenerate project from scratch"
-                    class="btn-ghost-theme hidden items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-45"
+                    title="Regenerate from the initial prompt"
+                    class="btn-ghost-theme hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
-                    <span>Fresh try</span>
+                    <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                    <span>Regenerate</span>
                   </button>
                   <button
                     id="btn-clear-history"
                     type="button"
                     title="Reset this project"
-                    class="btn-ghost-theme hidden items-center rounded-lg px-2 py-1 text-[11px] font-medium transition"
+                    class="btn-ghost-theme hidden shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition"
                   >
                     Reset
                   </button>
-                  <span id="composer-hint" class="text-[10.5px] text-theme-muted">Enter to send</span>
+                  <span id="composer-hint" class="composer-hint-text hidden truncate text-[10.5px] text-theme-muted sm:inline">⏎ Send</span>
                 </div>
 
-                <button
-                  id="btn-send"
-                  type="button"
-                  class="btn-accent inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-55"
-                >
-                  <svg id="send-spinner" class="hidden h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"></path></svg>
-                  <span id="send-label">Create</span>
-                  <svg id="send-arrow" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                </button>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <button
+                    id="btn-stop-task"
+                    type="button"
+                    title="Cancel current generation"
+                    class="hidden h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-rose-500/35 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/20"
+                  >
+                    <svg class="h-3 w-3 shrink-0 fill-current" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2"></rect></svg>
+                    <span>Cancel</span>
+                  </button>
+
+                  <button
+                    id="btn-send"
+                    type="button"
+                    class="btn-accent inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-55"
+                  >
+                    <svg id="send-spinner" class="hidden h-3.5 w-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"></path></svg>
+                    <span id="send-label">Create</span>
+                    <svg id="send-arrow" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1065,14 +1183,22 @@
 
         <!-- Right Stage: Live Preview OR IDE Code Explorer -->
         <main id="workspace-main" class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <!-- Floating Non-Blocking Status Pill -->
+          <!-- Floating Non-Blocking Status Pill (with Stop button) -->
           <div
             id="working-pill"
-            class="glass-bar pop-in pointer-events-none absolute left-1/2 top-[56px] z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-theme-primary"
+            class="glass-bar pop-in absolute left-1/2 top-[56px] z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-3.5 pr-2 text-xs font-medium text-theme-primary"
           >
-            <span class="ai-orb h-3 w-3 rounded-full"></span>
-            <span id="working-pill-text">Working on your site...</span>
-            <span id="working-pill-time" class="font-mono text-[10px] text-theme-muted">0s</span>
+            <span class="ai-orb h-3 w-3 shrink-0 rounded-full"></span>
+            <span id="working-pill-text" class="whitespace-nowrap">Working on your site...</span>
+            <span id="working-pill-time" class="shrink-0 font-mono text-[10px] text-theme-muted">0s</span>
+            <button
+              id="btn-stop-pill"
+              type="button"
+              title="Cancel generation"
+              class="ml-0.5 shrink-0 whitespace-nowrap rounded-full bg-rose-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-rose-500 transition hover:bg-rose-500/25"
+            >
+              Cancel
+            </button>
           </div>
 
           <!-- Preview Toolbar -->
@@ -1125,20 +1251,68 @@
               </button>
             </div>
 
-            <!-- Interaction Mode: Interact | Pick | Lasso -->
-            <div class="surface-2 inline-flex shrink-0 items-center rounded-lg border p-0.5" role="group" aria-label="Preview interaction mode">
-              <button id="mode-off" type="button" title="Interact normally (links switch pages!)" class="pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path></svg>
-                <span class="hidden xl:inline">Interact</span>
+            <!-- Interaction Mode: Interact | Text | Pick | Lasso + Images + Help -->
+            <div class="flex shrink-0 items-center gap-1.5">
+              <div class="surface-2 inline-flex shrink-0 items-center rounded-lg border p-0.5" role="group" aria-label="Preview interaction mode">
+                <button id="mode-off" type="button" title="Interact normally (links switch pages!)" class="pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path></svg>
+                  <span class="hidden xl:inline">Interact</span>
+                </button>
+                <button id="mode-text" type="button" disabled title="Click any text in preview to edit directly (no AI call)" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+                  <span class="hidden md:inline">Text</span>
+                </button>
+                <button id="mode-element" type="button" disabled title="Pick: select one element to edit with AI" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><circle cx="12" cy="12" r="2"></circle></svg>
+                  <span class="hidden md:inline">Pick</span>
+                </button>
+                <button id="mode-lasso" type="button" disabled title="Lasso: draw around an area to edit with AI" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"></path><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"></path><circle cx="5" cy="16" r="2"></circle></svg>
+                  <span class="hidden md:inline">Lasso</span>
+                </button>
+              </div>
+
+              <button id="btn-images" type="button" disabled title="Upload or replace logo & photos" class="btn-outline-theme inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+                <span class="hidden xl:inline">Images</span>
               </button>
-              <button id="mode-element" type="button" disabled title="Pick an element to edit" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><circle cx="12" cy="12" r="2"></circle></svg>
-                <span class="hidden md:inline">Pick</span>
+
+              <button id="btn-help-tip" type="button" title="Quick guide: Pick, Lasso & direct edit" aria-label="Show editing tips" class="btn-outline-theme inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-semibold transition">
+                ?
               </button>
-              <button id="mode-lasso" type="button" disabled title="Free-draw lasso around any part" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"></path><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"></path><circle cx="5" cy="16" r="2"></circle></svg>
-                <span class="hidden md:inline">Lasso</span>
-              </button>
+            </div>
+
+            <!-- First-Time Dismissible Editing Tip -->
+            <div
+              id="first-time-tip"
+              role="dialog"
+              aria-label="Editing tools tip"
+              class="popover-theme pop-in absolute right-2 top-[calc(100%+8px)] z-50 hidden w-[min(320px,calc(100vw-24px))] rounded-2xl p-4 sm:right-4"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-[13px] font-semibold text-theme-primary">Quick tip: edit just what you want</p>
+                <button id="btn-close-tip" type="button" aria-label="Dismiss tip" class="rounded-lg p-1 text-theme-muted hover:bg-black/10 hover:text-theme-primary">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+              <div class="mt-2.5 space-y-2 text-[12px] leading-relaxed text-theme-secondary">
+                <div class="surface-2 border-theme flex items-start gap-2.5 rounded-xl border p-2.5">
+                  <span class="badge-accent mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><circle cx="12" cy="12" r="2"></circle></svg>
+                  </span>
+                  <p><strong class="text-theme-primary">Pick</strong> — Hover and click one element to edit just that part with AI.</p>
+                </div>
+                <div class="surface-2 border-theme flex items-start gap-2.5 rounded-xl border p-2.5">
+                  <span class="badge-accent mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 22a5 5 0 0 1-2-4"></path><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"></path><circle cx="5" cy="16" r="2"></circle></svg>
+                  </span>
+                  <p><strong class="text-theme-primary">Lasso</strong> — Draw around any area to select and edit that region with AI.</p>
+                </div>
+                <p class="px-0.5 text-[11px] text-theme-muted">Tip: Use <strong class="text-theme-secondary">Text</strong> to edit words directly without an AI call, or <strong class="text-theme-secondary">Images</strong> to swap logos and photos.</p>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <button id="btn-got-it-tip" type="button" class="btn-accent rounded-xl px-3.5 py-1.5 text-xs font-semibold">Got it</button>
+              </div>
             </div>
 
             <div id="toolbar-progress" class="toolbar-progress-track">
@@ -1311,6 +1485,14 @@
               </button>
             </div>
             <div class="flex items-center gap-2">
+              <button
+                id="btn-float-replace-img"
+                type="button"
+                class="btn-outline-theme hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+                <span>Replace image</span>
+              </button>
               <input id="float-edit-input" type="text" placeholder="What should change here?" class="input-theme min-w-0 flex-1 rounded-xl px-3 py-2 text-xs" />
               <button id="btn-float-apply" type="button" class="btn-accent shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-55">Update</button>
             </div>
@@ -1350,6 +1532,100 @@
       </button>
     </nav>
   </div>
+
+  <!-- Quick Replace Image Modal (opens when clicking an image in preview) -->
+  <div id="quick-replace-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Replace image">
+    <div class="popover-theme pop-in flex max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-3xl">
+      <div class="border-theme flex shrink-0 items-center justify-between border-b px-5 py-3.5">
+        <div class="flex min-w-0 items-center gap-2">
+          <span id="qr-role-badge" class="badge-accent rounded-md px-1.5 py-0.5 text-[10px] font-semibold">Photo</span>
+          <h3 id="qr-title" class="truncate text-sm font-semibold text-theme-primary">Replace image</h3>
+        </div>
+        <button id="btn-close-qr" type="button" aria-label="Close" class="btn-ghost-theme rounded-lg p-1.5">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div id="qr-error" class="alert-danger mx-5 mt-3 hidden rounded-xl px-3 py-2 text-xs"></div>
+
+      <div class="slim-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div class="flex items-center gap-3">
+          <img id="qr-current-preview" src="" alt="Current image" class="border-theme h-16 w-16 shrink-0 rounded-2xl border bg-white object-cover" />
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-medium text-theme-primary">Currently showing</p>
+            <p id="qr-current-src" class="mt-0.5 truncate font-mono text-[10.5px] text-theme-muted"></p>
+          </div>
+        </div>
+
+        <label
+          id="qr-dropzone"
+          class="quick-replace-drop surface-2 border-theme flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition hover:border-[var(--accent)]"
+        >
+          <span class="badge-accent inline-flex h-10 w-10 items-center justify-center rounded-2xl">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </span>
+          <div>
+            <p class="text-xs font-semibold text-theme-primary">Click to choose or drop an image</p>
+            <p class="mt-0.5 text-[11px] text-theme-muted">PNG, JPG, or WebP · max 10 MB · saved locally</p>
+          </div>
+          <input id="input-qr-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </label>
+
+        <div id="qr-library-section" class="hidden border-t border-theme pt-3.5">
+          <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-theme-muted">Or pick from project library</p>
+          <div id="qr-library-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo & Photo Upload Modal -->
+  <div id="images-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Logo and photo manager">
+    <div class="popover-theme pop-in flex max-h-[82vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl">
+      <div class="border-theme flex shrink-0 items-center justify-between border-b px-5 py-3.5">
+        <div>
+          <h3 class="text-sm font-semibold text-theme-primary">Logos &amp; Photos</h3>
+          <p class="text-[11px] text-theme-muted">PNG, JPG, or WebP · max 10 MB · compressed &amp; saved locally (never sent to AI)</p>
+        </div>
+        <button id="btn-close-images" type="button" aria-label="Close images modal" class="btn-ghost-theme rounded-lg p-1.5">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div id="images-modal-error" class="alert-danger mx-5 mt-3 hidden rounded-xl px-3 py-2 text-xs"></div>
+
+      <div class="slim-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div>
+          <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-theme-muted">Replace image on active page</p>
+          <ul id="page-images-list" class="space-y-2"></ul>
+          <p id="page-images-empty" class="surface-2 border-theme hidden rounded-xl border border-dashed px-4 py-4 text-center text-xs text-theme-muted">
+            No &lt;img&gt; tags found on this page yet. You can still upload a logo or photo below.
+          </p>
+        </div>
+
+        <div class="border-theme border-t pt-4">
+          <div class="flex items-center justify-between gap-2 pb-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-theme-muted">Project library</p>
+            <label class="btn-accent inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Upload image</span>
+              <input id="input-upload-library" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+          </div>
+          <ul id="project-assets-list" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></ul>
+          <p id="project-assets-empty" class="surface-2 border-theme hidden rounded-xl border border-dashed px-4 py-3 text-center text-xs text-theme-muted">
+            No uploaded images in this project yet.
+          </p>
+        </div>
+      </div>
+
+      <!-- Hidden shared file input for replacing a specific <img> index -->
+      <input id="input-replace-image" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+    </div>
+  </div>
+
+  <!-- Global Toast Notifications (Background Task Completed / Stopped / Queued) -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -1409,24 +1685,38 @@
       const CATEGORY_DEFAULTS = { fluid: "fluid", desktop: "desktop-hd", laptop: "laptop", tablet: "ipad-air", mobile: "iphone-15-pro" };
 
       const PRESETS = {
-        cafe: "Create a warm multi-page website for Kova Roasters, an artisan specialty coffee café and bakery in Portland. Build separate linked pages: index.html (home), menu.html (coffee & pastry menu), story.html (our roasting story & team), and contact.html (hours, location & contact form).",
-        portfolio: "Create a clean editorial multi-page portfolio website for Maya Lin, an independent product designer. Build separate linked pages: index.html (intro & featured work), work.html (full case study showcase), about.html (experience & capabilities), and contact.html (inquiry form).",
-        product: "Create a modern multi-page SaaS website for Northstar, a project workspace for product teams. Build separate linked pages: index.html (home hero & overview), features.html (detailed product features), pricing.html (3-tier plans & FAQ), and contact.html (sales & demo form)."
+        bakery: "Create a warm, inviting single-page website for Malabar Crust, an artisan sourdough bakery and spice pastry shop in Kochi. Include anchor-linked sections for Hero (#hero), Signature Menu (#menu), Our Story (#about), and Visit & Contact (#contact) with a newsletter signup and mobile-friendly navbar.",
+        portfolio: "Create a clean editorial single-page portfolio website for Maya Lin, an independent product designer. Include anchor-linked sections for Intro (#hero), Selected Work (#work), About & Capabilities (#about), and Contact (#contact).",
+        product: "Create a modern single-page SaaS landing page for Northstar, a fast project workspace for product teams. Include anchor-linked sections for Hero (#hero), Features (#features), 3-tier Pricing (#pricing), FAQ (#faq), and Get Started (#contact).",
+        multipage_cafe: "Create a warm multi-page website for Kova Roasters, an artisan specialty coffee café and bakery in Portland. Build 4 separate linked pages: index.html (home), menu.html (coffee & pastry menu), story.html (our roasting story & team), and contact.html (hours, location & contact form)."
       };
 
       const PROJECTS_KEY = "webloom_projects_v1";
       const ACTIVE_PROJECT_KEY = "webloom_active_project_v1";
       const LEGACY_HISTORY_KEY = "webloom_django_session_history_v1";
       const THEME_KEY = "webloom_theme_v1";
+      const TIP_SEEN_KEY = "webloom_editing_tip_seen_v1";
+      const DB_NAME = "webloom_studio_db";
+      const DB_VERSION = 1;
+      const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB upload limit
+      const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+      const REQUEST_TIMEOUT_MS = 95000; // 95s client-side timeout
 
       /* ========= State ========= */
       let currentTheme = document.documentElement.getAttribute("data-theme") || "light";
       let projects = [];
+      let projectImages = {}; // { [projectId]: [ { id, projectId, path, name, mimeType, blob, size, width, height, createdAt } ] }
+      let imageDataUrlCache = {}; // { [imageId]: dataUrl } for preview srcdoc injection only
       let activeProjectId = null;
+      let dbInstance = null;
+      let storageFailed = false;
       let sidebarOpen = true;
       let sidebarView = "chat"; // "chat" | "projects"
       let mobilePane = "chat"; // "chat" | "preview" | "code" | "projects"
-      let lastRequestArgs = null;
+      let errorRetryTask = null; // scoped retry context { projectId, prompt, mode, uiKind, target }
+      let replacingImgIndex = null;
+      let promptAttachments = []; // [ { id, path, name, role: "logo"|"photo", size, width, height, dataUrl } ]
+      let quickReplaceTarget = null; // { imgIndex, src, alt, isLogo }
       let renamingProjectId = null;
       let deletingProjectId = null;
       let activeTab = "preview";
@@ -1434,9 +1724,12 @@
       let activeDevice = ALL_DEVICES[0];
       let isLandscape = false;
       let fitZoom = true;
-      let selectMode = "off";
+      let selectMode = "off"; // "off" | "text" | "element" | "lasso"
       let selectedTarget = null;
       let isBusy = false;
+      let activeTask = null;
+      let taskQueue = [];
+      let measuredIframeDims = null;
       let elapsedTimer = null;
       let elapsedStart = 0;
 
@@ -1475,6 +1768,11 @@
       const historyList = document.getElementById("history-list");
       const thinkingBubble = document.getElementById("thinking-bubble");
       const thinkingBubbleTitle = document.getElementById("thinking-bubble-title");
+      const thinkingBubbleSub = document.getElementById("thinking-bubble-sub");
+      const progressStepsEl = document.getElementById("progress-steps");
+      const storageWarning = document.getElementById("storage-warning");
+      const storageWarningMsg = document.getElementById("storage-warning-msg");
+      const btnDismissStorageWarn = document.getElementById("btn-dismiss-storage-warn");
       const thinkingTimer = document.getElementById("thinking-timer");
 
       const suggestionsGlobal = document.getElementById("suggestions-global");
@@ -1483,8 +1781,32 @@
       const chipModeLabel = document.getElementById("chip-mode-label");
       const chipTargetLabel = document.getElementById("chip-target-label");
       const composerInput = document.getElementById("composer-input");
+      const composerCard = document.getElementById("composer-card");
+      const composerAttachments = document.getElementById("composer-attachments");
+      const btnAttachPromptImage = document.getElementById("btn-attach-prompt-image");
+      const inputPromptImage = document.getElementById("input-prompt-image");
+      const btnFloatReplaceImg = document.getElementById("btn-float-replace-img");
+      const quickReplaceModal = document.getElementById("quick-replace-modal");
+      const btnCloseQr = document.getElementById("btn-close-qr");
+      const qrError = document.getElementById("qr-error");
+      const qrRoleBadge = document.getElementById("qr-role-badge");
+      const qrTitle = document.getElementById("qr-title");
+      const qrCurrentPreview = document.getElementById("qr-current-preview");
+      const qrCurrentSrc = document.getElementById("qr-current-src");
+      const qrDropzone = document.getElementById("qr-dropzone");
+      const inputQrFile = document.getElementById("input-qr-file");
+      const qrLibrarySection = document.getElementById("qr-library-section");
+      const qrLibraryGrid = document.getElementById("qr-library-grid");
       const composerHint = document.getElementById("composer-hint");
       const btnRegenerate = document.getElementById("btn-regenerate");
+      const btnStopTask = document.getElementById("btn-stop-task");
+      const btnStopBubble = document.getElementById("btn-stop-bubble");
+      const btnStopPill = document.getElementById("btn-stop-pill");
+      const queuePanel = document.getElementById("queue-panel");
+      const queueCountLabel = document.getElementById("queue-count-label");
+      const queueList = document.getElementById("queue-list");
+      const btnClearQueue = document.getElementById("btn-clear-queue");
+      const toastStack = document.getElementById("toast-stack");
       const btnSend = document.getElementById("btn-send");
       const sendSpinner = document.getElementById("send-spinner");
       const sendLabel = document.getElementById("send-label");
@@ -1531,8 +1853,23 @@
       const zoomLabel = document.getElementById("zoom-label");
 
       const modeOffBtn = document.getElementById("mode-off");
+      const modeTextBtn = document.getElementById("mode-text");
       const modeElementBtn = document.getElementById("mode-element");
       const modeLassoBtn = document.getElementById("mode-lasso");
+      const btnImages = document.getElementById("btn-images");
+      const btnHelpTip = document.getElementById("btn-help-tip");
+      const firstTimeTip = document.getElementById("first-time-tip");
+      const btnCloseTip = document.getElementById("btn-close-tip");
+      const btnGotItTip = document.getElementById("btn-got-it-tip");
+      const imagesModal = document.getElementById("images-modal");
+      const btnCloseImages = document.getElementById("btn-close-images");
+      const imagesModalError = document.getElementById("images-modal-error");
+      const pageImagesList = document.getElementById("page-images-list");
+      const pageImagesEmpty = document.getElementById("page-images-empty");
+      const projectAssetsList = document.getElementById("project-assets-list");
+      const projectAssetsEmpty = document.getElementById("project-assets-empty");
+      const inputUploadLibrary = document.getElementById("input-upload-library");
+      const inputReplaceImage = document.getElementById("input-replace-image");
       const selectModeBanner = document.getElementById("select-mode-banner");
       const selectModeHintText = document.getElementById("select-mode-hint-text");
 
@@ -1669,8 +2006,8 @@
 </html>`;
       }
 
-      /* ========= Pure-JS Zero-Dependency ZIP Exporter ========= */
-      function buildZipBlob(filesObj) {
+      /* ========= Pure-JS Zero-Dependency ZIP Exporter (HTML + binary assets) ========= */
+      function buildZipBlob(filesObj, binaryAssets) {
         const crcTable = new Uint32Array(256);
         for (let i = 0; i < 256; i++) {
           let c = i;
@@ -1687,9 +2024,8 @@
         const centrals = [];
         let offset = 0;
 
-        sortedFileKeys(filesObj).forEach((name) => {
+        function addEntry(name, dataBytes) {
           const nameBytes = enc.encode(name);
-          const dataBytes = enc.encode(filesObj[name] || "");
           const crc = crc32(dataBytes);
 
           const lh = new DataView(new ArrayBuffer(30 + nameBytes.length));
@@ -1716,6 +2052,13 @@
           locals.push(new Uint8Array(lh.buffer), dataBytes);
           centrals.push(new Uint8Array(ch.buffer));
           offset += lh.byteLength + dataBytes.length;
+        }
+
+        sortedFileKeys(filesObj).forEach((name) => {
+          addEntry(name, enc.encode(filesObj[name] || ""));
+        });
+        (binaryAssets || []).forEach((asset) => {
+          if (asset && asset.path && asset.bytes) addEntry(asset.path, asset.bytes);
         });
 
         const centralSize = centrals.reduce((sum, arr) => sum + arr.length, 0);
@@ -1730,24 +2073,202 @@
         return new Blob([...locals, ...centrals, new Uint8Array(eocd.buffer)], { type: "application/zip" });
       }
 
-      /* ========= Storage Persistence ========= */
-      function saveProjects() {
-        try {
-          localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-          if (activeProjectId) localStorage.setItem(ACTIVE_PROJECT_KEY, activeProjectId);
-        } catch {
-          // Graceful trim if localStorage quota is full
-          try {
-            const trimmed = projects.map((p) => ({ ...p, history: (p.history || []).slice(-4) }));
-            localStorage.setItem(PROJECTS_KEY, JSON.stringify(trimmed));
-          } catch {}
+      /* ========= IndexedDB Persistence (Projects, Pages, Versions & Images) ========= */
+      function showStorageWarning(msg) {
+        storageFailed = true;
+        storageWarningMsg.textContent = msg || "Your browser couldn't save changes locally. Export your work before closing this tab.";
+        storageWarning.classList.remove("hidden");
+        storageWarning.classList.add("flex");
+      }
+
+      function openWebloomDB() {
+        if (dbInstance) return Promise.resolve(dbInstance);
+        if (typeof indexedDB === "undefined") {
+          showStorageWarning("IndexedDB isn't available in this browser. Changes may not survive refresh.");
+          return Promise.resolve(null);
         }
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (event) => {
+              const db = event.target.result;
+              if (!db.objectStoreNames.contains("projects")) {
+                db.createObjectStore("projects", { keyPath: "id" });
+              }
+              if (!db.objectStoreNames.contains("images")) {
+                const imgStore = db.createObjectStore("images", { keyPath: "id" });
+                imgStore.createIndex("projectId", "projectId", { unique: false });
+              }
+              if (!db.objectStoreNames.contains("meta")) {
+                db.createObjectStore("meta", { keyPath: "key" });
+              }
+            };
+            req.onsuccess = () => {
+              dbInstance = req.result;
+              dbInstance.onversionchange = () => { dbInstance.close(); dbInstance = null; };
+              finish(dbInstance);
+            };
+            req.onerror = () => {
+              showStorageWarning("Couldn't open browser storage (IndexedDB). Export your work to avoid losing changes.");
+              finish(null);
+            };
+            req.onblocked = () => finish(null);
+          } catch {
+            showStorageWarning("Browser storage is blocked. Changes may not survive a refresh.");
+            finish(null);
+          }
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return openWebloomDB().then((db) => {
+          if (!db) return [];
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, "readonly");
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        });
+      }
+
+      function dbGetMeta(key) {
+        return openWebloomDB().then((db) => {
+          if (!db) return null;
+          return new Promise((resolve) => {
+            const tx = db.transaction("meta", "readonly");
+            const req = tx.objectStore("meta").get(key);
+            req.onsuccess = () => resolve(req.result ? req.result.value : null);
+            req.onerror = () => resolve(null);
+          });
+        });
+      }
+
+      function dbPutMeta(key, value) {
+        return openWebloomDB().then((db) => {
+          if (!db) return false;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction("meta", "readwrite");
+              tx.objectStore("meta").put({ key, value });
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => { showStorageWarning("Failed to save workspace state."); resolve(false); };
+            } catch {
+              showStorageWarning("Failed to save workspace state.");
+              resolve(false);
+            }
+          });
+        });
+      }
+
+      function dbPutProject(proj) {
+        return openWebloomDB().then((db) => {
+          if (!db) return false;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction("projects", "readwrite");
+              tx.objectStore("projects").put(proj);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => {
+                showStorageWarning("Couldn't save project to IndexedDB (storage may be full).");
+                resolve(false);
+              };
+            } catch {
+              showStorageWarning("Couldn't save project to IndexedDB.");
+              resolve(false);
+            }
+          });
+        });
+      }
+
+      function dbDeleteProject(projectId) {
+        return openWebloomDB().then((db) => {
+          if (!db) return false;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(["projects", "images"], "readwrite");
+              tx.objectStore("projects").delete(projectId);
+              const imgStore = tx.objectStore("images");
+              const idx = imgStore.index("projectId");
+              const req = idx.getAllKeys(projectId);
+              req.onsuccess = () => {
+                (req.result || []).forEach((k) => imgStore.delete(k));
+              };
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch {
+              resolve(false);
+            }
+          });
+        });
+      }
+
+      function dbPutImage(record) {
+        return openWebloomDB().then((db) => {
+          if (!db) {
+            showStorageWarning("Couldn't save uploaded image locally (IndexedDB unavailable).");
+            return false;
+          }
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction("images", "readwrite");
+              tx.objectStore("images").put(record);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => {
+                showStorageWarning("Couldn't save uploaded image—storage may be full.");
+                resolve(false);
+              };
+            } catch {
+              showStorageWarning("Couldn't save uploaded image to browser storage.");
+              resolve(false);
+            }
+          });
+        });
+      }
+
+      function dbDeleteImage(imageId) {
+        return openWebloomDB().then((db) => {
+          if (!db) return false;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction("images", "readwrite");
+              tx.objectStore("images").delete(imageId);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch {
+              resolve(false);
+            }
+          });
+        });
+      }
+
+      function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(reader.error || new Error("Read failed"));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function saveProjects() {
+        const active = getActiveProject();
+        if (active) dbPutProject(active);
+        projects.forEach((p) => { if (!active || p.id !== active.id) dbPutProject(p); });
+        if (activeProjectId) dbPutMeta("activeProjectId", activeProjectId);
+        // Lightweight fallback hint only for small active id; full data lives in IndexedDB
+        try {
+          if (activeProjectId) localStorage.setItem(ACTIVE_PROJECT_KEY, activeProjectId);
+        } catch {}
       }
 
       function createProject(initialName) {
         const p = {
           id: uid("proj"),
-          name: initialName || "Untitled Project",
+          name: initialName || "New Project",
+          hasCustomName: false,
           files: {},
           activeFile: "index.html",
           openTabs: [],
@@ -1757,12 +2278,39 @@
           updatedAt: new Date().toISOString(),
         };
         projects.unshift(p);
+        projectImages[p.id] = [];
         activeProjectId = p.id;
         saveProjects();
         return p;
       }
 
-      function loadProjects() {
+      async function loadProjects() {
+        try {
+          const dbProjects = await dbGetAll("projects");
+          const savedMetaActive = await dbGetMeta("activeProjectId");
+          const dbImages = await dbGetAll("images");
+
+          projectImages = {};
+          for (const rec of dbImages) {
+            if (!rec || !rec.projectId) continue;
+            if (!projectImages[rec.projectId]) projectImages[rec.projectId] = [];
+            projectImages[rec.projectId].push(rec);
+            if (rec.blob) {
+              try { imageDataUrlCache[rec.id] = await blobToDataUrl(rec.blob); } catch {}
+            }
+          }
+
+          if (Array.isArray(dbProjects) && dbProjects.length > 0) {
+            projects = dbProjects.sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+            const wanted = savedMetaActive || localStorage.getItem(ACTIVE_PROJECT_KEY);
+            activeProjectId = projects.some((p) => p.id === wanted) ? wanted : projects[0].id;
+            return;
+          }
+        } catch {
+          showStorageWarning("Couldn't read saved projects from browser storage.");
+        }
+
+        // One-time migration from legacy localStorage
         try {
           const raw = localStorage.getItem(PROJECTS_KEY);
           if (raw) {
@@ -1771,12 +2319,13 @@
               projects = parsed;
               const savedActive = localStorage.getItem(ACTIVE_PROJECT_KEY);
               activeProjectId = projects.some((p) => p.id === savedActive) ? savedActive : projects[0].id;
+              saveProjects();
               return;
             }
           }
         } catch {}
 
-        // Migrate legacy single-session history seamlessly
+        // One-time migration from legacy sessionStorage
         try {
           const legacyRaw = sessionStorage.getItem(LEGACY_HISTORY_KEY);
           if (legacyRaw) {
@@ -1955,7 +2504,10 @@
             input.className = "input-theme w-full rounded-xl px-3 py-2 text-xs font-medium";
             const finish = () => {
               const next = input.value.trim();
-              if (next) proj.name = next.slice(0, 48);
+              if (next) {
+                proj.name = next.slice(0, 48);
+                proj.hasCustomName = true;
+              }
               renamingProjectId = null;
               saveProjects();
               renderProjectsRail();
@@ -2007,6 +2559,19 @@
             dot.style.backgroundColor = "var(--accent)";
             dot.title = "Active project";
             titleRow.appendChild(dot);
+          }
+          const projRunning = Boolean(activeTask && activeTask.projectId === proj.id);
+          const projQueuedCount = taskQueue.filter((q) => q.projectId === proj.id).length;
+          if (projRunning) {
+            const orb = document.createElement("span");
+            orb.className = "ai-orb h-2.5 w-2.5 shrink-0 rounded-full";
+            orb.title = "Generating in background";
+            titleRow.appendChild(orb);
+          } else if (projQueuedCount > 0) {
+            const qBadge = document.createElement("span");
+            qBadge.className = "surface-3 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-semibold text-theme-muted";
+            qBadge.textContent = `${projQueuedCount} queued`;
+            titleRow.appendChild(qBadge);
           }
 
           const meta = document.createElement("p");
@@ -2122,11 +2687,19 @@
         composerInput.style.height = "auto";
         saveProjects();
         renderActiveProject(false);
+        // Keep background thinking indicator synced to the active task's project
+        if (isBusy && activeTask) {
+          const isCurrent = activeTask.projectId === activeProjectId;
+          thinkingBubble.classList.toggle("hidden", !isCurrent);
+          thinkingBubble.classList.toggle("flex", isCurrent);
+        }
       }
 
       function deleteProject(projectId) {
         deletingProjectId = null;
         projects = projects.filter((p) => p.id !== projectId);
+        delete projectImages[projectId];
+        dbDeleteProject(projectId);
         if (projects.length === 0) {
           createProject("New Project");
         } else if (activeProjectId === projectId) {
@@ -2313,6 +2886,19 @@
   .wb-lasso-stroke-live { fill: url(#wbLassoFill); stroke: url(#wbLassoGrad); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: url(#wbLassoGlow); }
   .wb-lasso-stroke-locked { fill: url(#wbLassoFill); stroke: url(#wbLassoGrad); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14 10; filter: url(#wbLassoGlow); animation: wbLassoFlow 1.8s linear infinite; }
   .wb-shield { position: fixed; inset: 0; z-index: 2147483642; cursor: crosshair; background: transparent; display: none; touch-action: none; }
+  .wb-img-replace-btn {
+    position: absolute; z-index: 2147483644; display: none; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(15, 23, 42, 0.88); color: #fff; cursor: pointer; pointer-events: auto;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 600;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.34); backdrop-filter: blur(8px); white-space: nowrap;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+  .wb-img-replace-btn:hover { background: var(--wb-accent, ${accent}); transform: scale(1.04); }
+  .wb-img-outline {
+    position: absolute; pointer-events: none; border: 2px solid var(--wb-accent, ${accent});
+    border-radius: 8px; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); display: none; z-index: 2147483641;
+  }
 </style>
 <script id="webloom-inspector-script" data-webloom-ui="true">
 (function () {
@@ -2373,7 +2959,71 @@
   var shield = document.createElement("div");
   shield.className = "wb-shield"; shield.setAttribute("data-webloom-ui", "true");
 
-  docRoot.appendChild(svg); docRoot.appendChild(hoverBox); docRoot.appendChild(lockedBox); docRoot.appendChild(tagEl);
+  var imgOutline = document.createElement("div");
+  imgOutline.className = "wb-img-outline"; imgOutline.setAttribute("data-webloom-ui", "true");
+
+  var imgReplaceBtn = document.createElement("button");
+  imgReplaceBtn.type = "button";
+  imgReplaceBtn.className = "wb-img-replace-btn";
+  imgReplaceBtn.setAttribute("data-webloom-ui", "true");
+  imgReplaceBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg><span>Replace image</span>';
+  var hoveredImgEl = null;
+  var hideImgBtnTimer = null;
+
+  function getImgIndex(imgEl) {
+    var imgs = Array.prototype.slice.call(document.querySelectorAll("img")).filter(function (n) { return !isUiNode(n); });
+    return imgs.indexOf(imgEl);
+  }
+  function isLogoImg(imgEl) {
+    var hint = ((imgEl.getAttribute("alt") || "") + " " + (imgEl.className || "") + " " + (imgEl.getAttribute("src") || "")).toLowerCase();
+    return /logo|brand|icon|avatar/.test(hint) || Boolean(imgEl.closest && imgEl.closest("header, nav"));
+  }
+  function showReplaceForImg(imgEl) {
+    if (!imgEl || isUiNode(imgEl) || mode === "lasso" || mode === "element") { hideReplaceForImg(); return; }
+    if (hideImgBtnTimer) { clearTimeout(hideImgBtnTimer); hideImgBtnTimer = null; }
+    hoveredImgEl = imgEl;
+    var b = getDocBounds(imgEl);
+    if (b.width < 18 || b.height < 18) { hideReplaceForImg(); return; }
+    imgOutline.style.display = "block";
+    imgOutline.style.left = Math.max(0, b.left - 2) + "px";
+    imgOutline.style.top = Math.max(0, b.top - 2) + "px";
+    imgOutline.style.width = (b.width + 4) + "px";
+    imgOutline.style.height = (b.height + 4) + "px";
+    var btnLabel = imgReplaceBtn.querySelector("span");
+    if (btnLabel) btnLabel.textContent = isLogoImg(imgEl) ? "Replace logo" : "Replace image";
+    imgReplaceBtn.style.display = "inline-flex";
+    var btnLeft = b.width > 130 ? (b.left + 8) : Math.max(4, Math.min(b.left, document.documentElement.scrollWidth - 130));
+    var btnTop = b.height > 56 ? (b.top + 8) : Math.max(4, b.top + b.height + 6);
+    imgReplaceBtn.style.left = btnLeft + "px";
+    imgReplaceBtn.style.top = btnTop + "px";
+  }
+  function hideReplaceForImg() {
+    hoveredImgEl = null;
+    imgOutline.style.display = "none";
+    imgReplaceBtn.style.display = "none";
+  }
+  function triggerReplaceImg(imgEl) {
+    var idx = getImgIndex(imgEl);
+    if (idx < 0) return;
+    window.parent.postMessage({
+      source: "webloom-inspector",
+      type: "replace-image-click",
+      payload: {
+        img_index: idx,
+        src: imgEl.getAttribute("src") || "",
+        alt: imgEl.getAttribute("alt") || "",
+        is_logo: isLogoImg(imgEl)
+      }
+    }, "*");
+  }
+  imgReplaceBtn.addEventListener("mouseenter", function () { if (hideImgBtnTimer) { clearTimeout(hideImgBtnTimer); hideImgBtnTimer = null; } });
+  imgReplaceBtn.addEventListener("mouseleave", function () { hideImgBtnTimer = setTimeout(hideReplaceForImg, 180); });
+  imgReplaceBtn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (hoveredImgEl) triggerReplaceImg(hoveredImgEl);
+  });
+
+  docRoot.appendChild(svg); docRoot.appendChild(hoverBox); docRoot.appendChild(lockedBox); docRoot.appendChild(imgOutline); docRoot.appendChild(imgReplaceBtn); docRoot.appendChild(tagEl);
 
   function ensureMounted() {
     if (!document.body) return;
@@ -2476,7 +3126,8 @@
   }
   function sendSelection(el, selectionMode, matchedSummary) {
     var text = (el.innerText || el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 260);
-    window.parent.postMessage({ source: "webloom-inspector", type: "selected", payload: { tag: el.tagName.toLowerCase(), id: el.id || "", label: buildLabel(el), selector: buildSelector(el), text_preview: text, outer_html: serializeCleanHtml(el), selection_mode: selectionMode, matched_summary: matchedSummary || "" } }, "*");
+    var imgIdx = el.tagName && el.tagName.toLowerCase() === "img" ? getImgIndex(el) : -1;
+    window.parent.postMessage({ source: "webloom-inspector", type: "selected", payload: { tag: el.tagName.toLowerCase(), id: el.id || "", label: buildLabel(el), selector: buildSelector(el), text_preview: text, outer_html: serializeCleanHtml(el), selection_mode: selectionMode, matched_summary: matchedSummary || "", img_index: imgIdx, is_logo: el.tagName && el.tagName.toLowerCase() === "img" ? isLogoImg(el) : false } }, "*");
   }
   function clearLocked(notify) {
     lockedEl = null; lockedMode = null; lockedPoints = null; lockedBox.style.display = "none"; lassoPath.style.display = "none"; tagEl.style.display = "none";
@@ -2484,10 +3135,87 @@
   }
   function applyMode(nextMode) {
     mode = nextMode || "off"; hoverBox.style.display = "none";
-    if (document.body) document.body.style.cursor = mode === "element" ? "crosshair" : "";
+    if (activeTextEl && mode !== "text") finishInlineTextEdit(true);
+    if (document.body) {
+      document.body.style.cursor = (mode === "element") ? "crosshair" : (mode === "text" ? "text" : "");
+    }
     shield.style.display = mode === "lasso" ? "block" : "none";
     if (mode === "off") { isDrawing = false; rawPoints = []; }
   }
+
+  /* ---- Direct inline text editing (sandboxed, zero AI call) ---- */
+  var TEXT_EDIT_TAGS = { H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, P:1, A:1, BUTTON:1, SPAN:1, LI:1, LABEL:1, BLOCKQUOTE:1, FIGCAPTION:1, TD:1, TH:1, DT:1, DD:1, STRONG:1, EM:1, SMALL:1, B:1, I:1 };
+  var activeTextEl = null;
+  var activeTextOriginal = "";
+  var activeTextIndex = -1;
+
+  function findEditableTextEl(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (isUiNode(cur)) return null;
+      if (TEXT_EDIT_TAGS[cur.tagName]) {
+        var hasText = (cur.textContent || "").trim().length > 0;
+        if (hasText && cur.children.length <= 2) return cur;
+        if (hasText && !cur.querySelector("section,div,article,ul,ol,table")) return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function getTagIndex(el) {
+    var all = Array.prototype.slice.call(document.querySelectorAll(el.tagName)).filter(function (n) { return !isUiNode(n); });
+    return all.indexOf(el);
+  }
+
+  function finishInlineTextEdit(save) {
+    if (!activeTextEl) return;
+    var el = activeTextEl;
+    var orig = activeTextOriginal;
+    var idx = activeTextIndex;
+    var next = (el.innerText !== undefined ? el.innerText : el.textContent || "").replace(/\\u00a0/g, " ").trim();
+    el.removeAttribute("contenteditable");
+    el.removeAttribute("data-wb-editing");
+    el.style.outline = "";
+    el.style.outlineOffset = "";
+    el.style.borderRadius = "";
+    activeTextEl = null;
+    activeTextOriginal = "";
+    activeTextIndex = -1;
+    if (save && next !== orig && next.length > 0) {
+      window.parent.postMessage({
+        source: "webloom-inspector",
+        type: "text-edited",
+        payload: {
+          tag: el.tagName.toLowerCase(),
+          tag_index: idx,
+          selector: buildSelector(el),
+          original_text: orig,
+          new_text: next
+        }
+      }, "*");
+    } else if (!save) {
+      el.textContent = orig;
+    }
+  }
+
+  document.addEventListener("blur", function (e) {
+    if (activeTextEl && e.target === activeTextEl) {
+      finishInlineTextEdit(true);
+    }
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    if (activeTextEl) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finishInlineTextEdit(false); return; }
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey || ["H1","H2","H3","H4","H5","H6","BUTTON","A","SPAN","LABEL"].indexOf(activeTextEl.tagName) !== -1)) {
+        e.preventDefault(); e.stopPropagation(); finishInlineTextEdit(true); return;
+      }
+      return;
+    }
+    if (e.key === "Escape") window.parent.postMessage({ source: "webloom-inspector", type: "escape" }, "*");
+  }, true);
+
   function refreshLocked() {
     if (lockedEl && lockedEl.isConnected) {
       lockedBox.className = lockedMode === "lasso" ? "wb-box wb-box-lasso-match" : "wb-box wb-box-locked";
@@ -2498,8 +3226,27 @@
     }
   }
 
-  // Intercept relative .html links in Interact mode so multi-page navigation works smoothly
+  // Intercept clicks for Text, Pick, and Interact relative navigation
   document.addEventListener("click", function (e) {
+    if (mode === "text") {
+      if (activeTextEl && (e.target === activeTextEl || activeTextEl.contains(e.target))) return;
+      if (activeTextEl) finishInlineTextEdit(true);
+      var tEl = findEditableTextEl(e.target);
+      if (!tEl) return;
+      e.preventDefault(); e.stopPropagation();
+      hoverBox.style.display = "none"; tagEl.style.display = "none";
+      activeTextEl = tEl;
+      activeTextOriginal = (tEl.innerText !== undefined ? tEl.innerText : tEl.textContent || "").replace(/\\u00a0/g, " ").trim();
+      activeTextIndex = getTagIndex(tEl);
+      tEl.setAttribute("contenteditable", "plaintext-only");
+      if (tEl.getAttribute("contenteditable") !== "plaintext-only") tEl.setAttribute("contenteditable", "true");
+      tEl.setAttribute("data-wb-editing", "true");
+      tEl.style.outline = "2px solid " + accent;
+      tEl.style.outlineOffset = "3px";
+      tEl.style.borderRadius = "4px";
+      tEl.focus();
+      return;
+    }
     if (mode === "element") {
       ensureMounted();
       var target = document.elementFromPoint(e.clientX, e.clientY);
@@ -2512,7 +3259,13 @@
       return;
     }
     if (mode === "off") {
+      var imgTarget = e.target && e.target.closest ? e.target.closest("img") : null;
       var link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (imgTarget && !isUiNode(imgTarget) && !link) {
+        e.preventDefault(); e.stopPropagation();
+        triggerReplaceImg(imgTarget);
+        return;
+      }
       if (link) {
         var href = (link.getAttribute("href") || "").trim();
         if (href && !/^(https?:|mailto:|tel:|#|javascript:)/i.test(href) && /\\.html?(#|$)/i.test(href)) {
@@ -2525,9 +3278,28 @@
   }, true);
 
   document.addEventListener("mousemove", function (e) {
-    if (mode !== "element") return;
     ensureMounted();
-    var target = document.elementFromPoint(e.clientX, e.clientY);
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    if (mode === "off" || mode === "text") {
+      if (under === imgReplaceBtn || (imgReplaceBtn.contains && imgReplaceBtn.contains(under))) return;
+      var hoverImg = under && under.closest ? under.closest("img") : null;
+      if (hoverImg && !isUiNode(hoverImg)) {
+        showReplaceForImg(hoverImg);
+      } else if (hoveredImgEl && !hideImgBtnTimer) {
+        hideImgBtnTimer = setTimeout(hideReplaceForImg, 220);
+      }
+    } else {
+      hideReplaceForImg();
+    }
+    if (mode !== "element" && mode !== "text") return;
+    if (mode === "text") {
+      if (activeTextEl) { hoverBox.style.display = "none"; tagEl.style.display = "none"; return; }
+      var te = findEditableTextEl(under);
+      if (!te) { hoverBox.style.display = "none"; tagEl.style.display = "none"; return; }
+      positionBox(hoverBox, te, true, "Edit text · " + buildLabel(te));
+      return;
+    }
+    var target = under;
     if (!target || isUiNode(target) || target === document.body || target === document.documentElement) { hoverBox.style.display = "none"; if (!lockedEl) tagEl.style.display = "none"; return; }
     positionBox(hoverBox, target, !lockedEl, buildLabel(target));
   }, true);
@@ -2577,8 +3349,10 @@
     }
   });
 
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") window.parent.postMessage({ source: "webloom-inspector", type: "escape" }, "*"); });
-  window.addEventListener("resize", refreshLocked);
+  function reportViewport() {
+    window.parent.postMessage({ source: "webloom-inspector", type: "viewport-info", innerWidth: window.innerWidth, innerHeight: window.innerHeight }, "*");
+  }
+  window.addEventListener("resize", function () { refreshLocked(); reportViewport(); });
   window.addEventListener("scroll", refreshLocked, true);
   window.addEventListener("message", function (e) {
     var msg = e.data; if (!msg || msg.source !== "webloom-host") return;
@@ -2586,20 +3360,35 @@
     if (msg.type === "set-mode") applyMode(msg.mode);
     else if (msg.type === "clear-selection") clearLocked(false);
     else if (msg.type === "set-accent" && msg.accent) { accent = msg.accent; docRoot.style.setProperty("--wb-accent", accent); }
+    else if (msg.type === "get-viewport") reportViewport();
   });
-  function boot() { ensureMounted(); window.parent.postMessage({ source: "webloom-inspector", type: "ready" }, "*"); }
+  function boot() { ensureMounted(); reportViewport(); window.parent.postMessage({ source: "webloom-inspector", type: "ready" }, "*"); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 <\/script>`;
       }
 
+      function resolvePreviewAssets(html, projectId) {
+        const assets = projectImages[projectId] || [];
+        if (!assets.length) return html;
+        let out = html;
+        for (const img of assets) {
+          const dataUrl = imageDataUrlCache[img.id];
+          if (!dataUrl || !img.path) continue;
+          const escaped = img.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          out = out.replace(new RegExp(`(src=["'])(?:\\./)?${escaped}(["'])`, "gi"), `$1${dataUrl}$2`);
+        }
+        return out;
+      }
+
       function injectInspector(html) {
         if (!html) return "";
+        const withAssets = resolvePreviewAssets(html, activeProjectId);
         const snippet = buildInspectorSnippet(THEME_ACCENTS[currentTheme] || "#4f46e5");
-        if (/<\/body>(?![\s\S]*<\/body>)/i.test(html)) {
-          return html.replace(/<\/body>(?![\s\S]*<\/body>)/i, snippet + "\n</body>");
+        if (/<\/body>(?![\s\S]*<\/body>)/i.test(withAssets)) {
+          return withAssets.replace(/<\/body>(?![\s\S]*<\/body>)/i, snippet + "\n</body>");
         }
-        return html + snippet;
+        return withAssets + snippet;
       }
 
       function postToIframe(msg) {
@@ -2819,35 +3608,85 @@
         deviceBezelTop.classList.toggle("hidden", !isHandheld); deviceBezelTop.classList.toggle("flex", isHandheld);
         deviceBezelBottom.classList.toggle("hidden", !isHandheld); deviceBezelBottom.classList.toggle("flex", isHandheld);
 
-        const availableW = Math.max(260, previewPane.clientWidth - 48);
-        const availableH = Math.max(380, previewPane.clientHeight - 96);
+        const availableW = Math.max(240, previewPane.clientWidth - 36);
+        const availableH = Math.max(360, previewPane.clientHeight - 88);
 
         if (isFluid) {
-          iframeShell.style.width = "100%"; iframeShell.style.height = `${Math.max(540, availableH)}px`;
-          iframeShell.style.borderRadius = "14px"; iframeShell.style.borderWidth = "1px"; iframeShell.style.borderColor = "var(--border)";
+          const fh = Math.max(540, availableH);
+          iframeShell.style.width = "100%";
+          iframeShell.style.height = `${fh}px`;
+          iframeShell.style.maxWidth = "100%";
+          iframeShell.style.borderRadius = "14px";
+          iframeShell.style.borderWidth = "1px";
+          iframeShell.style.borderColor = "var(--border)";
           iframeShell.style.transform = "none";
-          iframeStage.style.width = "100%"; iframeStage.style.height = `${Math.max(540, availableH)}px`;
-          viewportMetaScale.classList.add("hidden"); zoomLabel.textContent = "Fit";
+          iframeRevealLayer.style.width = "100%";
+          iframeRevealLayer.style.height = `${fh}px`;
+          previewIframe.style.width = "100%";
+          previewIframe.style.height = "100%";
+          previewIframe.style.minWidth = "0";
+          previewIframe.style.minHeight = "0";
+          previewIframe.style.maxWidth = "none";
+          previewIframe.style.maxHeight = "none";
+          iframeStage.style.width = "100%";
+          iframeStage.style.height = `${fh}px`;
+          viewportMetaScale.classList.add("hidden");
+          zoomLabel.textContent = "Fit";
           return;
         }
 
-        const shellW = dims.width + (isHandheld ? 12 : 2);
-        const shellH = dims.height + (isHandheld ? 48 : 2);
+        // Exact CSS viewport dimensions inside the iframe — zoom ONLY via transform: scale() on #iframe-shell
+        const borderSide = isHandheld ? 6 : 1;
+        const bezelTopH = isHandheld ? 28 : 0;
+        const bezelBottomH = isHandheld ? 20 : 0;
+        const contentW = dims.width;
+        const contentH = dims.height;
+        const totalShellVisualW = contentW + borderSide * 2;
+        const totalShellVisualH = contentH + bezelTopH + bezelBottomH + borderSide * 2;
+
         let scale = 1;
         if (fitZoom) {
-          const sx = availableW / shellW;
-          const sy = (activeDevice.kind === "desktop" || activeDevice.kind === "laptop") ? Math.min(1, sx) : availableH / shellH;
+          const sx = availableW / totalShellVisualW;
+          const sy = (activeDevice.kind === "desktop" || activeDevice.kind === "laptop") ? Math.min(1, sx) : availableH / totalShellVisualH;
           scale = Math.min(1, sx, sy);
         }
-        iframeShell.style.width = `${shellW}px`; iframeShell.style.height = `${shellH}px`;
+
+        // Force content-box + explicit px width/height so flex/max-width NEVER shrinks the iframe CSS width
+        iframeShell.style.width = `${contentW}px`;
+        iframeShell.style.height = `${contentH + bezelTopH + bezelBottomH}px`;
+        iframeShell.style.maxWidth = "none";
         iframeShell.style.borderRadius = isHandheld ? (activeDevice.kind === "phone" ? "30px" : "22px") : "14px";
-        iframeShell.style.borderWidth = isHandheld ? "6px" : "1px"; iframeShell.style.borderColor = isHandheld ? "var(--bezel)" : "var(--border)";
+        iframeShell.style.borderWidth = `${borderSide}px`;
+        iframeShell.style.borderColor = isHandheld ? "var(--bezel)" : "var(--border)";
+        iframeShell.style.transformOrigin = "top center";
         iframeShell.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : "none";
-        iframeStage.style.width = `${Math.ceil(shellW * scale)}px`; iframeStage.style.height = `${Math.ceil(shellH * scale)}px`;
+
+        iframeRevealLayer.style.width = `${contentW}px`;
+        iframeRevealLayer.style.height = `${contentH}px`;
+        iframeRevealLayer.style.minWidth = `${contentW}px`;
+        iframeRevealLayer.style.minHeight = `${contentH}px`;
+        iframeRevealLayer.style.maxWidth = "none";
+        iframeRevealLayer.style.maxHeight = "none";
+
+        previewIframe.style.width = `${contentW}px`;
+        previewIframe.style.height = `${contentH}px`;
+        previewIframe.style.minWidth = `${contentW}px`;
+        previewIframe.style.minHeight = `${contentH}px`;
+        previewIframe.style.maxWidth = "none";
+        previewIframe.style.maxHeight = "none";
+
+        iframeStage.style.width = `${Math.ceil(totalShellVisualW * scale)}px`;
+        iframeStage.style.height = `${Math.ceil(totalShellVisualH * scale)}px`;
+
         const pct = Math.round(scale * 100);
         zoomLabel.textContent = fitZoom ? `${pct}%` : "100%";
-        if (scale < 0.999) { viewportMetaScale.textContent = `· ${pct}% zoom`; viewportMetaScale.classList.remove("hidden"); }
-        else viewportMetaScale.classList.add("hidden");
+        if (scale < 0.999) {
+          viewportMetaScale.textContent = `· ${pct}% zoom`;
+          viewportMetaScale.classList.remove("hidden");
+        } else {
+          viewportMetaScale.classList.add("hidden");
+        }
+        postToIframe({ type: "get-viewport" });
       }
 
       function selectDevice(device) { activeDevice = device; if (device.kind !== "phone" && device.kind !== "tablet") isLandscape = false; renderDeviceOptions(); applyViewportLayout(); }
@@ -2859,14 +3698,17 @@
         const html = getActiveHtml();
         const hasFiles = Boolean(p && sortedFileKeys(p.files).length > 0);
         const pageCount = p ? sortedFileKeys(p.files).length : 0;
+        const assetCount = p ? (projectImages[p.id] || []).length : 0;
 
         btnCopy.disabled = !hasFiles;
         btnCopyCode.disabled = !hasFiles;
         btnDownloadFile.disabled = !hasFiles;
         btnDownload.disabled = !hasFiles;
-        downloadLabel.textContent = pageCount > 1 ? "Export .zip" : "Export";
+        downloadLabel.textContent = (pageCount > 1 || assetCount > 0) ? "Export .zip" : "Export";
+        modeTextBtn.disabled = !hasFiles;
         modeElementBtn.disabled = !hasFiles;
         modeLassoBtn.disabled = !hasFiles;
+        btnImages.disabled = !hasFiles;
 
         if (hasFiles) {
           emptyState.classList.add("hidden");
@@ -2889,6 +3731,36 @@
         }
       }
 
+      function restoreVersion(proj, item, versionNum) {
+        if (!proj || !item) return;
+        const restoredFiles = JSON.parse(JSON.stringify(item.files || {}));
+        const restoredActive = item.activeFile && restoredFiles[item.activeFile]
+          ? item.activeFile
+          : (sortedFileKeys(restoredFiles)[0] || "index.html");
+
+        const entry = {
+          id: uid("ver"),
+          kind: "restore",
+          restoredFrom: versionNum,
+          targetLabel: `from v${versionNum}`,
+          prompt: `Restored from v${versionNum}${item.prompt ? ` — ${item.prompt.slice(0, 60)}` : ""}`,
+          updatedFiles: sortedFileKeys(restoredFiles),
+          files: restoredFiles,
+          activeFile: restoredActive,
+          timestamp: new Date().toISOString(),
+        };
+        proj.files = JSON.parse(JSON.stringify(restoredFiles));
+        proj.activeFile = restoredActive;
+        proj.openTabs = sortedFileKeys(restoredFiles).slice(0, 4);
+        proj.history.push(entry);
+        proj.activeHistoryId = entry.id;
+        proj.updatedAt = new Date().toISOString();
+        saveProjects();
+        clearSelection(true);
+        renderActiveProject(true);
+        showToast(`Restored v${versionNum}`, `Saved as new version v${proj.history.length} (no history lost)`, null, null, "success");
+      }
+
       function renderHistory() {
         const p = getActiveProject();
         const hist = p ? (p.history || []) : [];
@@ -2899,24 +3771,33 @@
         historyList.innerHTML = "";
 
         hist.forEach((item, idx) => {
+          const versionNum = idx + 1;
           const isActive = item.id === p.activeHistoryId;
           const li = document.createElement("li");
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "w-full rounded-2xl border px-3 py-2.5 text-left transition " + (isActive ? "tool-active" : "surface-2 border-theme hover:border-[var(--border-strong)]");
+          const card = document.createElement("div");
+          card.className = "w-full rounded-2xl border px-3 py-2.5 text-left transition " + (isActive ? "tool-active" : "surface-2 border-theme hover:border-[var(--border-strong)]");
 
           const top = document.createElement("div"); top.className = "flex items-center justify-between gap-2";
           const left = document.createElement("div"); left.className = "flex min-w-0 items-center gap-1.5";
-          const ver = document.createElement("span"); ver.className = "font-mono text-[10px] font-semibold opacity-70"; ver.textContent = `v${idx + 1}`;
-          const tagMap = { generate: "Created", edit: "Edited", manual: "Manual", regen: "Fresh try", targeted: item.targetLabel || "Targeted" };
+          const ver = document.createElement("span"); ver.className = "font-mono text-[10px] font-semibold opacity-70"; ver.textContent = `v${versionNum}`;
+          const tagMap = {
+            generate: "Created",
+            edit: "Edited",
+            manual: "Manual",
+            "text-edit": "Text edit",
+            image: "Image",
+            restore: "Restored",
+            regen: "Regenerated",
+            targeted: item.targetLabel || "Targeted",
+          };
           const tag = document.createElement("span"); tag.className = "surface-3 max-w-[140px] truncate rounded-full px-2 py-0.5 text-[10px] font-medium text-theme-secondary"; tag.textContent = tagMap[item.kind] || "Updated";
           left.appendChild(ver); left.appendChild(tag);
 
-          const right = document.createElement("span"); right.className = "shrink-0 text-[10px] text-theme-muted"; right.textContent = isActive ? "Viewing" : formatTime(item.timestamp);
+          const right = document.createElement("span"); right.className = "shrink-0 text-[10px] text-theme-muted"; right.textContent = isActive ? "Current" : formatTime(item.timestamp);
           top.appendChild(left); top.appendChild(right);
 
           const text = document.createElement("p"); text.className = "mt-1 line-clamp-2 text-[12px] leading-snug text-theme-primary"; text.textContent = item.prompt;
-          btn.appendChild(top); btn.appendChild(text);
+          card.appendChild(top); card.appendChild(text);
 
           if (item.updatedFiles && item.updatedFiles.length > 0) {
             const fRow = document.createElement("div");
@@ -2933,35 +3814,36 @@
               more.textContent = `+${item.updatedFiles.length - 4}`;
               fRow.appendChild(more);
             }
-            btn.appendChild(fRow);
+            card.appendChild(fRow);
           }
 
-          if (isActive && sortedFileKeys(p.files).length > 0) {
-            const viewRow = document.createElement("div");
-            viewRow.className = "mt-2 flex items-center justify-end lg:hidden";
-            const viewBtn = document.createElement("span");
-            viewBtn.className = "badge-accent inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold";
+          const footerRow = document.createElement("div");
+          footerRow.className = "mt-2 flex items-center justify-end gap-1.5";
+          if (!isActive) {
+            const restoreBtn = document.createElement("button");
+            restoreBtn.type = "button";
+            restoreBtn.className = "badge-accent inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-[10.5px] font-semibold transition hover:opacity-90";
+            restoreBtn.textContent = `Restore v${versionNum}`;
+            restoreBtn.title = `Creates a new version copied from v${versionNum}`;
+            restoreBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              restoreVersion(p, item, versionNum);
+            });
+            footerRow.appendChild(restoreBtn);
+          } else if (sortedFileKeys(p.files).length > 0) {
+            const viewBtn = document.createElement("button");
+            viewBtn.type = "button";
+            viewBtn.className = "badge-accent inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold lg:hidden";
             viewBtn.textContent = "Open preview →";
             viewBtn.addEventListener("click", (e) => {
               e.stopPropagation();
               setMobilePane("preview");
             });
-            viewRow.appendChild(viewBtn);
-            btn.appendChild(viewRow);
+            footerRow.appendChild(viewBtn);
           }
+          if (footerRow.children.length > 0) card.appendChild(footerRow);
 
-          btn.addEventListener("click", () => {
-            p.files = JSON.parse(JSON.stringify(item.files || {}));
-            p.activeFile = item.activeFile && p.files[item.activeFile] ? item.activeFile : (sortedFileKeys(p.files)[0] || "index.html");
-            p.openTabs = sortedFileKeys(p.files).slice(0, 4);
-            p.activeHistoryId = item.id;
-            p.updatedAt = new Date().toISOString();
-            saveProjects();
-            clearSelection(true);
-            renderActiveProject(true);
-          });
-
-          li.appendChild(btn);
+          li.appendChild(card);
           historyList.appendChild(li);
         });
 
@@ -2978,12 +3860,314 @@
         syncComposerState();
       }
 
+      /* ========= Direct Text Editing (No AI Call, Clean HTML) ========= */
+      function serializeDocWithDoctype(doc) {
+        const dt = doc.doctype ? `<!DOCTYPE ${doc.doctype.name}>\n` : "<!DOCTYPE html>\n";
+        return dt + doc.documentElement.outerHTML;
+      }
+
+      function stripAnyWeBloomArtifacts(doc) {
+        doc.querySelectorAll('[data-webloom-ui="true"], #webloom-inspector-style, #webloom-inspector-script').forEach((n) => n.remove());
+        doc.querySelectorAll('[data-wb-editing], [contenteditable="plaintext-only"]').forEach((n) => {
+          n.removeAttribute("data-wb-editing");
+          n.removeAttribute("contenteditable");
+        });
+      }
+
+      function applyDirectTextEdit(payload) {
+        const p = getActiveProject();
+        if (!p || !payload) return;
+        const rawHtml = p.files[p.activeFile];
+        if (!rawHtml) return;
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, "text/html");
+        const candidates = Array.from(doc.querySelectorAll(payload.tag || "*"));
+        let targetEl = null;
+
+        if (typeof payload.tag_index === "number" && candidates[payload.tag_index]) {
+          const cand = candidates[payload.tag_index];
+          const candText = (cand.textContent || "").replace(/\s+/g, " ").trim();
+          const origNorm = (payload.original_text || "").replace(/\s+/g, " ").trim();
+          if (!origNorm || candText === origNorm) targetEl = cand;
+        }
+        if (!targetEl && payload.original_text) {
+          const origNorm = payload.original_text.replace(/\s+/g, " ").trim();
+          targetEl = candidates.find((el) => (el.textContent || "").replace(/\s+/g, " ").trim() === origNorm) || null;
+        }
+        if (!targetEl) {
+          showToast("Couldn't match text", "Try editing that text in Inspect & Code instead.", null, null, "danger");
+          return;
+        }
+
+        targetEl.textContent = payload.new_text;
+        stripAnyWeBloomArtifacts(doc);
+        const updatedHtml = serializeDocWithDoctype(doc);
+        p.files[p.activeFile] = updatedHtml;
+
+        const entry = {
+          id: uid("ver"),
+          kind: "text-edit",
+          targetLabel: `<${payload.tag}>`,
+          prompt: `Changed text: "${String(payload.new_text).slice(0, 64)}"`,
+          updatedFiles: [p.activeFile],
+          files: JSON.parse(JSON.stringify(p.files)),
+          activeFile: p.activeFile,
+          timestamp: new Date().toISOString(),
+        };
+        p.history.push(entry);
+        p.activeHistoryId = entry.id;
+        p.updatedAt = new Date().toISOString();
+        saveProjects();
+        renderCodeLines(updatedHtml);
+        codeStats.textContent = `${updatedHtml.split("\n").length} lines`;
+        renderHistory();
+        renderProjectsRail();
+        showToast("Text updated", `Saved to ${p.activeFile} as v${p.history.length}`, null, null, "success");
+      }
+
+      /* ========= Logo & Photo Upload (Compressed, IndexedDB, Relative Zip Paths) ========= */
+      function showImagesError(msg) {
+        if (!msg) { imagesModalError.classList.add("hidden"); imagesModalError.textContent = ""; return; }
+        imagesModalError.textContent = msg;
+        imagesModalError.classList.remove("hidden");
+      }
+
+      function slugifyAssetName(filename) {
+        const dot = filename.lastIndexOf(".");
+        const base = (dot > 0 ? filename.slice(0, dot) : filename)
+          .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "image";
+        return base;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      async function compressImageFile(file, isLogo) {
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+          throw new Error("Please upload a PNG, JPG, or WebP image.");
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          throw new Error(`Image is too large (${formatBytes(file.size)}). Max allowed size is 10 MB.`);
+        }
+
+        const bitmap = await createImageBitmap(file);
+        const maxDim = isLogo ? 512 : 1600;
+        let { width, height } = bitmap;
+        const needsResize = width > maxDim || height > maxDim;
+        if (needsResize) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+
+        // Preserve PNG transparency for logos; convert large photos to WebP for compact storage
+        const outType = (file.type === "image/png" && isLogo) ? "image/png" : (needsResize || file.size > 400 * 1024 ? "image/webp" : file.type);
+        const quality = outType === "image/png" ? undefined : 0.82;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close && bitmap.close();
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, outType, quality));
+        const finalBlob = blob && blob.size < file.size ? blob : (needsResize && blob ? blob : file);
+        const finalType = finalBlob.type || file.type;
+        const ext = finalType === "image/png" ? "png" : (finalType === "image/webp" ? "webp" : "jpg");
+        return { blob: finalBlob, mimeType: finalType, ext, width, height };
+      }
+
+      async function saveUploadedImageAsset(file, isLogo) {
+        const p = getActiveProject();
+        if (!p) return null;
+        const compressed = await compressImageFile(file, isLogo);
+        const id = uid("img");
+        const relPath = `assets/${slugifyAssetName(file.name)}-${id.slice(-5)}.${compressed.ext}`;
+        const record = {
+          id,
+          projectId: p.id,
+          path: relPath,
+          name: file.name,
+          mimeType: compressed.mimeType,
+          blob: compressed.blob,
+          size: compressed.blob.size,
+          width: compressed.width,
+          height: compressed.height,
+          createdAt: new Date().toISOString(),
+        };
+        const saved = await dbPutImage(record);
+        if (!saved) {
+          throw new Error("Couldn't save image in browser storage.");
+        }
+        if (!projectImages[p.id]) projectImages[p.id] = [];
+        projectImages[p.id].push(record);
+        imageDataUrlCache[id] = await blobToDataUrl(compressed.blob);
+        return record;
+      }
+
+      function applyImageReplacement(imgIndex, assetRecord) {
+        const p = getActiveProject();
+        if (!p || !assetRecord) return;
+        const rawHtml = p.files[p.activeFile];
+        if (!rawHtml) return;
+        const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+        const imgs = Array.from(doc.querySelectorAll("img"));
+        const target = imgs[imgIndex];
+        if (!target) {
+          showImagesError("Couldn't find that image slot on the active page.");
+          return;
+        }
+        target.setAttribute("src", assetRecord.path);
+        target.removeAttribute("srcset");
+        stripAnyWeBloomArtifacts(doc);
+        const updatedHtml = serializeDocWithDoctype(doc);
+        p.files[p.activeFile] = updatedHtml;
+
+        const entry = {
+          id: uid("ver"),
+          kind: "image",
+          targetLabel: assetRecord.path,
+          prompt: `Replaced image with ${assetRecord.name}`,
+          updatedFiles: [p.activeFile],
+          files: JSON.parse(JSON.stringify(p.files)),
+          activeFile: p.activeFile,
+          timestamp: new Date().toISOString(),
+        };
+        p.history.push(entry);
+        p.activeHistoryId = entry.id;
+        p.updatedAt = new Date().toISOString();
+        saveProjects();
+        renderActiveProject(false);
+        renderImagesModal();
+        showToast("Image replaced", `Using ${assetRecord.path} (saved locally)`, null, null, "success");
+      }
+
+      function renderImagesModal() {
+        showImagesError("");
+        const p = getActiveProject();
+        const rawHtml = p ? (p.files[p.activeFile] || "") : "";
+        const doc = rawHtml ? new DOMParser().parseFromString(rawHtml, "text/html") : null;
+        const imgs = doc ? Array.from(doc.querySelectorAll("img")) : [];
+
+        pageImagesList.innerHTML = "";
+        pageImagesEmpty.classList.toggle("hidden", imgs.length > 0);
+
+        imgs.forEach((img, idx) => {
+          const rawSrc = img.getAttribute("src") || "";
+          const alt = img.getAttribute("alt") || `Image ${idx + 1}`;
+          const isLogo = /logo|brand|icon|avatar/i.test(`${alt} ${img.className} ${rawSrc}`) || Boolean(img.closest("header, nav"));
+          const matchedAsset = (p && (projectImages[p.id] || []).find((a) => a.path === rawSrc || `./${a.path}` === rawSrc));
+          const previewSrc = matchedAsset ? (imageDataUrlCache[matchedAsset.id] || "") : rawSrc;
+
+          const li = document.createElement("li");
+          li.className = "surface-2 border-theme flex items-center gap-3 rounded-2xl border p-2.5";
+
+          const thumb = document.createElement("img");
+          thumb.src = previewSrc || "";
+          thumb.alt = alt;
+          thumb.className = "h-12 w-12 shrink-0 rounded-xl border border-theme bg-white object-cover";
+          thumb.onerror = () => { thumb.style.opacity = "0.25"; };
+
+          const meta = document.createElement("div");
+          meta.className = "min-w-0 flex-1";
+          const top = document.createElement("div");
+          top.className = "flex items-center gap-1.5";
+          const badge = document.createElement("span");
+          badge.className = "badge-accent rounded px-1.5 py-0.5 text-[9.5px] font-semibold";
+          badge.textContent = isLogo ? "Logo" : "Photo";
+          const title = document.createElement("p");
+          title.className = "truncate text-xs font-semibold text-theme-primary";
+          title.textContent = alt;
+          top.appendChild(badge); top.appendChild(title);
+          const srcLine = document.createElement("p");
+          srcLine.className = "mt-0.5 truncate font-mono text-[10px] text-theme-muted";
+          srcLine.textContent = rawSrc || "(no src)";
+          meta.appendChild(top); meta.appendChild(srcLine);
+
+          const repBtn = document.createElement("button");
+          repBtn.type = "button";
+          repBtn.className = "btn-outline-theme shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition";
+          repBtn.textContent = "Replace";
+          repBtn.addEventListener("click", () => {
+            replacingImgIndex = idx;
+            inputReplaceImage.value = "";
+            inputReplaceImage.click();
+          });
+
+          li.appendChild(thumb); li.appendChild(meta); li.appendChild(repBtn);
+          pageImagesList.appendChild(li);
+        });
+
+        const assets = p ? (projectImages[p.id] || []) : [];
+        projectAssetsList.innerHTML = "";
+        projectAssetsEmpty.classList.toggle("hidden", assets.length > 0);
+        assets.forEach((asset) => {
+          const li = document.createElement("li");
+          li.className = "surface-2 border-theme overflow-hidden rounded-xl border";
+          const im = document.createElement("img");
+          im.src = imageDataUrlCache[asset.id] || "";
+          im.alt = asset.name;
+          im.className = "h-20 w-full bg-white object-cover";
+          const cap = document.createElement("div");
+          cap.className = "flex items-center justify-between gap-1 px-2 py-1.5";
+          const nm = document.createElement("span");
+          nm.className = "truncate font-mono text-[9.5px] text-theme-secondary";
+          nm.title = `${asset.path} (${formatBytes(asset.size)})`;
+          nm.textContent = formatBytes(asset.size);
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "rounded p-0.5 text-theme-muted hover:text-rose-500";
+          del.title = "Delete from library";
+          del.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          del.addEventListener("click", async () => {
+            await dbDeleteImage(asset.id);
+            projectImages[p.id] = (projectImages[p.id] || []).filter((x) => x.id !== asset.id);
+            delete imageDataUrlCache[asset.id];
+            renderImagesModal();
+            renderActiveFileContent(false);
+          });
+          cap.appendChild(nm); cap.appendChild(del);
+          li.appendChild(im); li.appendChild(cap);
+          projectAssetsList.appendChild(li);
+        });
+      }
+
+      function openImagesModal() {
+        imagesModal.classList.remove("hidden");
+        imagesModal.classList.add("flex");
+        renderImagesModal();
+      }
+      function closeImagesModal() {
+        imagesModal.classList.add("hidden");
+        imagesModal.classList.remove("flex");
+      }
+
+      /* ========= First-Time Onboarding Tip ========= */
+      function showTip(show) {
+        firstTimeTip.classList.toggle("hidden", !show);
+      }
+      function dismissTip() {
+        showTip(false);
+        try { localStorage.setItem(TIP_SEEN_KEY, "1"); } catch {}
+      }
+      function maybeShowFirstTimeTip() {
+        try {
+          if (!localStorage.getItem(TIP_SEEN_KEY)) {
+            showTip(true);
+          }
+        } catch {}
+      }
+
       /* ========= Composer & Selection Sync ========= */
       function setSelectMode(mode) {
         const hasHtml = Boolean(getActiveHtml());
         if (!hasHtml && mode !== "off") return;
         selectMode = mode;
-        const map = { off: modeOffBtn, element: modeElementBtn, lasso: modeLassoBtn };
+        const map = { off: modeOffBtn, text: modeTextBtn, element: modeElementBtn, lasso: modeLassoBtn };
         Object.entries(map).forEach(([k, btn]) => {
           btn.className = k === mode
             ? (k === "off" ? "pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition" : "tool-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition")
@@ -2991,7 +4175,12 @@
         });
         const showHint = mode !== "off" && !selectedTarget && activeTab === "preview" && hasHtml;
         selectModeBanner.classList.toggle("hidden", !showHint); selectModeBanner.classList.toggle("flex", showHint);
-        selectModeHintText.textContent = mode === "lasso" ? "Draw freely around any area · Esc to exit" : "Click any element to edit it · Esc to exit";
+        const hintMap = {
+          text: "Click any text to edit directly (no AI call) · Enter or click outside to save",
+          lasso: "Draw freely around any area · Esc to exit",
+          element: "Click one element to edit with AI · Esc to exit",
+        };
+        selectModeHintText.textContent = hintMap[mode] || "";
         postToIframe({ type: "set-mode", mode });
       }
 
@@ -3005,19 +4194,24 @@
 
         if (!hasFiles) {
           sidebarSubheading.textContent = "Empty project · click to switch";
-          composerInput.placeholder = "Describe a multi-page website...";
-          sendLabel.textContent = "Create";
-          composerHint.textContent = "Enter to send";
+          composerInput.placeholder = "Describe the page you'd like to build...";
+          sendLabel.textContent = isBusy ? "Queue" : "Create";
+          composerHint.textContent = "⏎ Send";
           btnRegenerate.classList.add("hidden"); btnRegenerate.classList.remove("inline-flex");
         } else {
           sidebarSubheading.textContent = hasTarget
             ? `Targeting ${selectedTarget.label || p.activeFile}`
             : `${p.activeFile} · ${pageCount} page${pageCount > 1 ? "s" : ""}`;
-          composerInput.placeholder = hasTarget ? `How should we update ${selectedTarget.label}?` : "Ask to edit this page or add a new page...";
-          sendLabel.textContent = "Send";
-          composerHint.textContent = "Shift+Enter for new line";
+          composerInput.placeholder = isBusy
+            ? "Type your next prompt to queue..."
+            : (hasTarget ? `How should we update ${selectedTarget.label}?` : "Ask for any change or new section...");
+          sendLabel.textContent = isBusy ? "Queue" : "Send";
+          composerHint.textContent = "⏎ Send · ⇧⏎ Line";
           btnRegenerate.classList.remove("hidden"); btnRegenerate.classList.add("inline-flex");
         }
+        btnSend.disabled = false;
+        btnFloatApply.disabled = false;
+        btnRegenerate.disabled = false;
         suggestionsGlobal.classList.toggle("hidden", !hasFiles || hasTarget);
         suggestionsGlobal.classList.toggle("flex", hasFiles && !hasTarget);
         suggestionsTarget.classList.toggle("hidden", !hasTarget);
@@ -3033,6 +4227,9 @@
           chipModeLabel.textContent = kind; chipTargetLabel.textContent = selectedTarget.label || "selection";
           floatTargetKind.textContent = kind; floatTargetLabel.textContent = selectedTarget.label || "selection";
           floatEditInput.placeholder = `Change only ${selectedTarget.label || "this part"}...`;
+          const isPickedImg = selectedTarget.tag === "img" && typeof selectedTarget.img_index === "number" && selectedTarget.img_index >= 0;
+          btnFloatReplaceImg.classList.toggle("hidden", !isPickedImg);
+          btnFloatReplaceImg.classList.toggle("inline-flex", isPickedImg);
           selectModeBanner.classList.add("hidden"); selectModeBanner.classList.remove("flex");
           const showFloat = Boolean(getActiveHtml()) && !(activeTab === "code" && codeViewMode === "raw");
           floatingEditBar.classList.toggle("hidden", !showFloat); floatingEditBar.classList.toggle("flex", showFloat);
@@ -3050,33 +4247,178 @@
         if (notifyIframe) postToIframe({ type: "clear-selection" });
       }
 
-      function setBusy(busy, kind) {
-        isBusy = busy;
-        btnSend.disabled = busy; btnFloatApply.disabled = busy; btnRegenerate.disabled = busy;
-        sendSpinner.classList.toggle("hidden", !busy); sendArrow.classList.toggle("hidden", busy);
-        toolbarProgress.classList.toggle("is-active", busy); codeProgress.classList.toggle("is-active", busy);
-        workingPill.classList.toggle("hidden", !busy); workingPill.classList.toggle("flex", busy);
-        thinkingBubble.classList.toggle("hidden", !busy); thinkingBubble.classList.toggle("flex", busy);
-        if (busy) {
-          const msg = { generate: "Generating pages...", regen: "Building a fresh site...", targeted: "Updating selected part...", edit: "Updating project files..." }[kind] || "Working on it...";
-          workingPillText.textContent = msg; thinkingBubbleTitle.textContent = msg; sendLabel.textContent = "Working";
-          elapsedStart = Date.now(); workingPillTime.textContent = "0s"; thinkingTimer.textContent = "0s";
-          if (elapsedTimer) clearInterval(elapsedTimer);
-          elapsedTimer = setInterval(() => {
-            const s = Math.floor((Date.now() - elapsedStart) / 1000);
-            workingPillTime.textContent = `${s}s`; thinkingTimer.textContent = `${s}s`;
-          }, 500);
-        } else {
-          if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
-          syncComposerState();
+      function showToast(title, subtitle, actionLabel, onAction, tone = "info") {
+        const el = document.createElement("div");
+        el.className = "glass-bar pop-in pointer-events-auto flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs shadow-lg";
+        const dot = document.createElement("span");
+        dot.className = "h-2 w-2 shrink-0 rounded-full";
+        dot.style.backgroundColor = tone === "success" ? "#10b981" : (tone === "danger" ? "#ef4444" : "var(--accent)");
+        el.appendChild(dot);
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "min-w-0 flex-1";
+        const t = document.createElement("p");
+        t.className = "truncate font-semibold text-theme-primary";
+        t.textContent = title;
+        textWrap.appendChild(t);
+        if (subtitle) {
+          const s = document.createElement("p");
+          s.className = "truncate text-[11px] text-theme-muted";
+          s.textContent = subtitle;
+          textWrap.appendChild(s);
         }
+        el.appendChild(textWrap);
+
+        if (actionLabel && onAction) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "badge-accent shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-[10.5px] font-semibold transition hover:opacity-90";
+          btn.textContent = actionLabel;
+          btn.addEventListener("click", () => { onAction(); el.remove(); });
+          el.appendChild(btn);
+        }
+
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "shrink-0 rounded p-0.5 text-theme-muted hover:text-theme-primary";
+        close.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        close.addEventListener("click", () => el.remove());
+        el.appendChild(close);
+
+        toastStack.appendChild(el);
+        setTimeout(() => { if (el.isConnected) el.remove(); }, actionLabel ? 6500 : 4200);
       }
 
-      function showError(titleOrMsg, detail, retryable) {
+      function renderQueue() {
+        const hasQ = taskQueue.length > 0;
+        queuePanel.classList.toggle("hidden", !hasQ);
+        queueCountLabel.textContent = `Queued (${taskQueue.length})`;
+        queueList.innerHTML = "";
+        taskQueue.forEach((item, idx) => {
+          const proj = projects.find((x) => x.id === item.projectId);
+          const li = document.createElement("li");
+          li.className = "surface-2 border-theme flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-[11px]";
+          const left = document.createElement("div");
+          left.className = "min-w-0 flex-1";
+          const txt = document.createElement("p");
+          txt.className = "truncate font-medium text-theme-primary";
+          txt.textContent = `${idx + 1}. ${item.prompt}`;
+          const meta = document.createElement("p");
+          meta.className = "truncate text-[10px] text-theme-muted";
+          meta.textContent = proj ? proj.name : "Project";
+          left.appendChild(txt);
+          left.appendChild(meta);
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.title = "Remove from queue";
+          rm.className = "shrink-0 rounded p-0.5 text-theme-muted hover:bg-rose-500/15 hover:text-rose-500";
+          rm.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          rm.addEventListener("click", () => {
+            taskQueue = taskQueue.filter((q) => q.id !== item.id);
+            renderQueue();
+            renderProjectsRail();
+          });
+          li.appendChild(left);
+          li.appendChild(rm);
+          queueList.appendChild(li);
+        });
+      }
+
+      function setBusy(busy, kind, taskProjectId) {
+        isBusy = busy;
+        const projObj = projects.find((x) => x.id === taskProjectId);
+        const projName = projObj ? projObj.name : "project";
+        const isCurrent = taskProjectId === activeProjectId;
+
+        // Keep composer ENABLED so user can type and queue next prompt anytime!
+        btnSend.disabled = false;
+        btnFloatApply.disabled = false;
+        btnRegenerate.disabled = false;
+        btnStopTask.classList.toggle("hidden", !busy);
+        btnStopTask.classList.toggle("inline-flex", busy);
+        sendSpinner.classList.add("hidden");
+        sendArrow.classList.remove("hidden");
+        toolbarProgress.classList.toggle("is-active", busy);
+        codeProgress.classList.toggle("is-active", busy);
+        workingPill.classList.toggle("hidden", !busy);
+        workingPill.classList.toggle("flex", busy);
+        thinkingBubble.classList.toggle("hidden", !(busy && isCurrent));
+        thinkingBubble.classList.toggle("flex", Boolean(busy && isCurrent));
+
+        if (busy) {
+          const msg = {
+            generate: isCurrent ? "Generating page..." : `Generating ${projName}...`,
+            regen: isCurrent ? "Regenerating page..." : `Regenerating ${projName}...`,
+            targeted: isCurrent ? "Updating selection..." : `Updating ${projName}...`,
+            edit: isCurrent ? "Applying changes..." : `Updating ${projName}...`,
+          }[kind] || "Working in background...";
+          workingPillText.textContent = msg;
+          thinkingBubbleTitle.textContent = msg;
+          elapsedStart = activeTask ? activeTask.startedAt : Date.now();
+          const tick = () => {
+            const s = Math.floor((Date.now() - elapsedStart) / 1000);
+            workingPillTime.textContent = `${s}s`;
+            thinkingTimer.textContent = `${s}s`;
+          };
+          tick();
+          if (elapsedTimer) clearInterval(elapsedTimer);
+          elapsedTimer = setInterval(tick, 500);
+        } else {
+          if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+        }
+        syncComposerState();
+        renderProjectsRail();
+      }
+
+      /* ========= Real Multi-Stage Progress Indicator ========= */
+      const STAGE_ORDER = ["prepare", "server", "generate", "validate", "save"];
+      function setProgressStage(activeStage, customLabels) {
+        if (!progressStepsEl) return;
+        const activeIdx = STAGE_ORDER.indexOf(activeStage);
+        progressStepsEl.querySelectorAll("li[data-step]").forEach((li) => {
+          const step = li.getAttribute("data-step");
+          const idx = STAGE_ORDER.indexOf(step);
+          const dot = li.querySelector(".step-dot");
+          const label = li.querySelector(".step-label");
+          if (customLabels && customLabels[step] && label) label.textContent = customLabels[step];
+          if (idx < activeIdx) {
+            li.className = "flex items-center gap-1.5 text-emerald-500 font-medium";
+            if (dot) dot.className = "step-dot h-1.5 w-1.5 rounded-full bg-emerald-500";
+          } else if (idx === activeIdx) {
+            li.className = "flex items-center gap-1.5 text-theme-primary font-semibold";
+            if (dot) dot.className = "step-dot pulse-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]";
+          } else {
+            li.className = "flex items-center gap-1.5 text-theme-muted opacity-65";
+            if (dot) dot.className = "step-dot h-1.5 w-1.5 rounded-full bg-current opacity-40";
+          }
+        });
+      }
+
+      function validateHtmlClient(html) {
+        const text = String(html || "").trim();
+        if (text.length < 40) return false;
+        const low = text.toLowerCase();
+        const hasOpen = low.includes("<html") || low.includes("<body");
+        const hasClose = low.includes("</html>") || low.includes("</body>");
+        const hasStray = low.includes("===file:") || low.includes("===end_file");
+        return hasOpen && hasClose && !hasStray;
+      }
+
+      function stopActiveTask() {
+        if (!activeTask) return;
+        activeTask.cancelled = true;
+        activeTask.stoppedByUser = true;
+        if (activeTask.timeoutId) { clearTimeout(activeTask.timeoutId); activeTask.timeoutId = null; }
+        if (activeTask.wakeupTimer) { clearTimeout(activeTask.wakeupTimer); activeTask.wakeupTimer = null; }
+        if (activeTask.controller) activeTask.controller.abort();
+      }
+
+      function showError(titleOrMsg, detail, retryable, retryContext) {
         const hasDetail = typeof detail === "string" && detail.trim().length > 0;
         errorTitle.textContent = hasDetail ? titleOrMsg : "Couldn't finish that";
         errorMessage.textContent = hasDetail ? detail : String(titleOrMsg || "Please try again in a moment.");
-        const showRetry = Boolean(retryable && lastRequestArgs);
+        if (retryContext) errorRetryTask = retryContext;
+        const showRetry = Boolean(retryable && errorRetryTask);
         errorActions.classList.toggle("hidden", !showRetry);
         errorActions.classList.toggle("flex", showRetry);
         errorBanner.classList.remove("hidden");
@@ -3096,123 +4438,466 @@
         return m ? decodeURIComponent(m[1]) : "";
       }
 
-      /* ========= API Call ========= */
-      async function requestTemplate({ prompt, mode, uiKind, target }) {
-        if (isBusy) return;
+      /* ========= Prompt Box Image Attachments (Attach, Paste, Drag & Drop) ========= */
+      function renderPromptAttachments() {
+        const hasAny = promptAttachments.length > 0;
+        composerAttachments.classList.toggle("hidden", !hasAny);
+        composerAttachments.classList.toggle("flex", hasAny);
+        composerAttachments.innerHTML = "";
+        promptAttachments.forEach((att) => {
+          const chip = document.createElement("div");
+          chip.className = "surface-2 border-theme relative flex shrink-0 items-center gap-2 rounded-xl border p-1.5 pr-2";
+
+          const img = document.createElement("img");
+          img.src = att.dataUrl || "";
+          img.alt = att.name;
+          img.className = "border-theme h-9 w-9 shrink-0 rounded-lg border bg-white object-cover";
+
+          const meta = document.createElement("div");
+          meta.className = "min-w-0 max-w-[116px]";
+          const name = document.createElement("p");
+          name.className = "truncate text-[11px] font-medium text-theme-primary";
+          name.textContent = att.name;
+
+          const row = document.createElement("div");
+          row.className = "mt-0.5 flex items-center gap-1.5";
+          const roleBtn = document.createElement("button");
+          roleBtn.type = "button";
+          roleBtn.title = "Click to toggle Logo / Photo";
+          roleBtn.className = "badge-accent rounded px-1.5 py-0 text-[9.5px] font-semibold transition hover:opacity-85";
+          roleBtn.textContent = att.role === "logo" ? "Logo" : "Photo";
+          roleBtn.addEventListener("click", () => {
+            att.role = att.role === "logo" ? "photo" : "logo";
+            renderPromptAttachments();
+          });
+          const sz = document.createElement("span");
+          sz.className = "font-mono text-[9.5px] text-theme-muted";
+          sz.textContent = formatBytes(att.size);
+          row.appendChild(roleBtn); row.appendChild(sz);
+          meta.appendChild(name); meta.appendChild(row);
+
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.title = "Remove attached image";
+          rm.className = "ml-0.5 rounded-md p-0.5 text-theme-muted transition hover:bg-rose-500/15 hover:text-rose-500";
+          rm.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          rm.addEventListener("click", () => {
+            promptAttachments = promptAttachments.filter((x) => x.id !== att.id);
+            renderPromptAttachments();
+          });
+
+          chip.appendChild(img); chip.appendChild(meta); chip.appendChild(rm);
+          composerAttachments.appendChild(chip);
+        });
+      }
+
+      async function addPromptImageFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        for (const file of files) {
+          if (promptAttachments.length >= 6) {
+            showToast("Limit reached", "You can attach up to 6 images per prompt.", null, null, "info");
+            break;
+          }
+          try {
+            const isLogo = /logo|icon|brand|emblem|badge/i.test(file.name);
+            const rec = await saveUploadedImageAsset(file, isLogo);
+            if (!rec) continue;
+            promptAttachments.push({
+              id: rec.id,
+              path: rec.path,
+              name: rec.name,
+              role: isLogo ? "logo" : "photo",
+              size: rec.size,
+              width: rec.width,
+              height: rec.height,
+              dataUrl: imageDataUrlCache[rec.id] || "",
+            });
+            renderPromptAttachments();
+            renderActiveFileContent(false);
+          } catch (err) {
+            showError("Couldn't attach image", err && err.message ? err.message : "Please upload a PNG, JPG, or WebP under 10 MB.", false);
+          }
+        }
+      }
+
+      /* ========= Quick Replace Image Modal (Direct click on preview <img>) ========= */
+      function showQrError(msg) {
+        if (!msg) { qrError.classList.add("hidden"); qrError.textContent = ""; return; }
+        qrError.textContent = msg;
+        qrError.classList.remove("hidden");
+      }
+
+      function openQuickReplaceModal(payload) {
         const p = getActiveProject();
+        if (!p || !payload || typeof payload.img_index !== "number") return;
+        quickReplaceTarget = payload;
+        showQrError("");
+        const isLogo = Boolean(payload.is_logo);
+        qrRoleBadge.textContent = isLogo ? "Logo" : "Photo";
+        qrTitle.textContent = payload.alt ? `Replace "${payload.alt.slice(0, 32)}"` : (isLogo ? "Replace logo" : "Replace image");
+        const matchedAsset = (projectImages[p.id] || []).find((a) => a.path === payload.src || `./${a.path}` === payload.src);
+        qrCurrentPreview.src = matchedAsset ? (imageDataUrlCache[matchedAsset.id] || "") : (payload.src || "");
+        qrCurrentSrc.textContent = payload.src || "(no source)";
+
+        const assets = projectImages[p.id] || [];
+        qrLibrarySection.classList.toggle("hidden", assets.length === 0);
+        qrLibraryGrid.innerHTML = "";
+        assets.forEach((asset) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.title = `Use ${asset.name}`;
+          btn.className = "surface-2 border-theme group relative overflow-hidden rounded-xl border transition hover:border-[var(--accent)]";
+          const im = document.createElement("img");
+          im.src = imageDataUrlCache[asset.id] || "";
+          im.alt = asset.name;
+          im.className = "h-16 w-full bg-white object-cover";
+          const cap = document.createElement("span");
+          cap.className = "block truncate px-1.5 py-1 text-[9.5px] font-medium text-theme-secondary";
+          cap.textContent = asset.name;
+          btn.appendChild(im); btn.appendChild(cap);
+          btn.addEventListener("click", () => {
+            applyImageReplacement(quickReplaceTarget.img_index, asset);
+            closeQuickReplaceModal();
+          });
+          qrLibraryGrid.appendChild(btn);
+        });
+
+        quickReplaceModal.classList.remove("hidden");
+        quickReplaceModal.classList.add("flex");
+      }
+
+      function closeQuickReplaceModal() {
+        quickReplaceModal.classList.add("hidden");
+        quickReplaceModal.classList.remove("flex");
+        quickReplaceTarget = null;
+      }
+
+      async function handleQuickReplaceFile(file) {
+        if (!file || !quickReplaceTarget) return;
+        try {
+          showQrError("");
+          const rec = await saveUploadedImageAsset(file, Boolean(quickReplaceTarget.is_logo));
+          if (rec) {
+            applyImageReplacement(quickReplaceTarget.img_index, rec);
+            closeQuickReplaceModal();
+          }
+        } catch (err) {
+          showQrError(err && err.message ? err.message : "Couldn't replace image.");
+        }
+      }
+
+      /* ========= Background API Runner + Real Progress + Timeout + Queue ========= */
+      function enqueueOrRunTask({ prompt, mode, uiKind, target, clearInputs, projectId, attachedImages }) {
+        const p = projectId ? projects.find((x) => x.id === projectId) : getActiveProject();
         if (!p) return;
-        const cleanPrompt = (prompt || "").trim();
+        const outgoingAttachments = Array.isArray(attachedImages)
+          ? attachedImages
+          : (clearInputs !== false ? promptAttachments.map((a) => ({ path: a.path, role: a.role, name: a.name, width: a.width, height: a.height })) : []);
+
+        let cleanPrompt = (prompt || "").trim();
+        if (!cleanPrompt && outgoingAttachments.length > 0) {
+          cleanPrompt = outgoingAttachments.some((a) => a.role === "logo")
+            ? "Use the attached logo and images in this website."
+            : "Add the attached image(s) naturally into this website.";
+        }
         if (!cleanPrompt) {
           showError("Nothing to send yet", mode === "edit" ? "Tell me what you'd like to change first." : "Describe the website you want to build.", false);
           return;
         }
 
-        const projectIdSnapshot = p.id;
+        if (clearInputs !== false) {
+          composerInput.value = "";
+          composerInput.style.height = "auto";
+          floatEditInput.value = "";
+          if (promptAttachments.length > 0) {
+            promptAttachments = [];
+            renderPromptAttachments();
+          }
+        }
+
         const effectiveTarget = mode === "edit" ? (target || null) : null;
         const effectiveKind = effectiveTarget ? "targeted" : (uiKind || mode);
-        lastRequestArgs = { prompt: cleanPrompt, mode, uiKind, target: effectiveTarget };
-        clearError();
-        setBusy(true, effectiveKind);
+        const task = {
+          id: uid("task"),
+          projectId: p.id,
+          prompt: cleanPrompt,
+          mode,
+          uiKind: effectiveKind,
+          target: effectiveTarget ? JSON.parse(JSON.stringify(effectiveTarget)) : null,
+          attachedImages: outgoingAttachments,
+        };
+
+        if (isBusy) {
+          taskQueue.push(task);
+          renderQueue();
+          renderProjectsRail();
+          showToast("Added to queue", `Runs after the current task (${taskQueue.length} queued)`);
+          return;
+        }
+
+        executeTask(task);
+      }
+
+      async function executeTask(task) {
+        const targetProj = projects.find((x) => x.id === task.projectId);
+        if (!targetProj) { drainNextQueuedTask(); return; }
+
+        const projHasFiles = sortedFileKeys(targetProj.files).length > 0;
+        const effectiveMode = task.uiKind === "regen" ? "generate" : (projHasFiles ? "edit" : "generate");
+        const effectiveTarget = effectiveMode === "edit" ? task.target : null;
+        const effectiveKind = effectiveTarget ? "targeted" : (task.uiKind || effectiveMode);
+
+        const controller = new AbortController();
+        const myTask = {
+          ...task,
+          mode: effectiveMode,
+          uiKind: effectiveKind,
+          controller,
+          startedAt: Date.now(),
+          stoppedByUser: false,
+          timedOut: false,
+          cancelled: false,
+          timeoutId: null,
+          wakeupTimer: null,
+        };
+        activeTask = myTask;
+
+        const retryCtx = {
+          projectId: targetProj.id,
+          prompt: task.prompt,
+          mode: effectiveMode,
+          uiKind: effectiveKind,
+          target: effectiveTarget,
+        };
+
+        // Timeout guard (95 seconds)
+        myTask.timeoutId = setTimeout(() => {
+          if (myTask.cancelled) return;
+          myTask.timedOut = true;
+          controller.abort();
+        }, REQUEST_TIMEOUT_MS);
+
+        if (targetProj.id === activeProjectId) clearError();
+        setBusy(true, effectiveKind, targetProj.id);
+        setProgressStage("prepare", { server: "Connecting to server", generate: "Generating with AI", validate: "Validating HTML", save: "Saving work" });
 
         try {
-          const filesList = sortedFileKeys(p.files).map((k) => ({ path: k, content: p.files[k] }));
+          const filesList = sortedFileKeys(targetProj.files).map((k) => ({ path: k, content: targetProj.files[k] }));
+          const activeFile = targetProj.activeFile || "index.html";
+          const activeHtml = (targetProj.files && (targetProj.files[activeFile] || targetProj.files["index.html"])) || "";
+
           const body = {
-            prompt: cleanPrompt,
-            mode,
-            active_file: p.activeFile || "index.html",
+            prompt: task.prompt,
+            mode: effectiveMode,
+            active_file: activeFile,
             files: filesList,
-            current_html: getActiveHtml(),
+            current_html: activeHtml,
           };
           if (effectiveTarget) body.selected_element = effectiveTarget;
+          if (Array.isArray(task.attachedImages) && task.attachedImages.length > 0) {
+            // Metadata only — NEVER send image bytes or base64 data URLs to the AI
+            body.attached_images = task.attachedImages.map((a) => ({
+              path: a.path, role: a.role, name: a.name, width: a.width, height: a.height
+            }));
+          }
+
+          // Step 2: Check server responsiveness (detect cold-start wake-up honestly)
+          setProgressStage("server");
+          if (thinkingBubbleSub) thinkingBubbleSub.textContent = "Checking server availability...";
+          myTask.wakeupTimer = setTimeout(() => {
+            if (activeTask === myTask && !myTask.cancelled) {
+              workingPillText.textContent = "Server is waking up...";
+              thinkingBubbleTitle.textContent = "Server is waking up...";
+              if (thinkingBubbleSub) thinkingBubbleSub.textContent = "First request after idle can take a little longer";
+              setProgressStage("server", { server: "Server is waking up..." });
+            }
+          }, 3500);
+
+          try {
+            const hRes = await fetch("/api/health/", { signal: controller.signal });
+            if (myTask.wakeupTimer) { clearTimeout(myTask.wakeupTimer); myTask.wakeupTimer = null; }
+            if (myTask.cancelled || controller.signal.aborted) return;
+            if (!hRes.ok) {
+              // Proceed to generate which returns structured error
+            }
+          } catch (hErr) {
+            if (myTask.wakeupTimer) { clearTimeout(myTask.wakeupTimer); myTask.wakeupTimer = null; }
+            if (myTask.cancelled || controller.signal.aborted) throw hErr;
+          }
+
+          // Step 3: Call AI generation endpoint
+          setProgressStage("generate");
+          workingPillText.textContent = effectiveKind === "targeted" ? "Updating selection..." : "Generating with AI...";
+          thinkingBubbleTitle.textContent = effectiveKind === "targeted" ? "Updating selection..." : "Generating with AI...";
+          if (thinkingBubbleSub) thinkingBubbleSub.textContent = "Running in background — type to queue next";
+
+          myTask.wakeupTimer = setTimeout(() => {
+            if (activeTask === myTask && !myTask.cancelled) {
+              if (thinkingBubbleSub) thinkingBubbleSub.textContent = "Still generating — complex pages take a few extra seconds";
+            }
+          }, 12000);
 
           const response = await fetch("/api/generate/", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
             body: JSON.stringify(body),
+            signal: controller.signal,
           });
+          if (myTask.wakeupTimer) { clearTimeout(myTask.wakeupTimer); myTask.wakeupTimer = null; }
+
+          // CRITICAL: Ignore late responses after cancel/abort!
+          if (myTask.cancelled || controller.signal.aborted || activeTask !== myTask) return;
+
           const data = await response.json().catch(() => ({}));
+          if (myTask.cancelled || activeTask !== myTask) return;
+
           if (!response.ok) {
             const err = new Error(data.detail || data.error || "Please try again in a moment.");
             err.friendlyTitle = data.error || "Something went wrong";
-            err.friendlyDetail = data.detail || "We couldn't complete this request right now. Please try again shortly.";
+            err.friendlyDetail = data.detail || "We couldn't complete this request right now. Your existing page was kept safe.";
             err.retryable = data.retryable !== false;
             throw err;
           }
-          if (!data.files || !Array.isArray(data.files) || data.files.length === 0) {
-            if (!data.html) {
-              const err = new Error("Incomplete response");
-              err.friendlyTitle = "Incomplete response";
-              err.friendlyDetail = "The AI didn't return usable page code this time. Please try again.";
-              err.retryable = true;
-              throw err;
-            }
+
+          // Step 4: Validate returned HTML before touching the user's working page
+          setProgressStage("validate");
+          const candidateFiles = (Array.isArray(data.files) && data.files.length > 0)
+            ? data.files
+            : (data.html ? [{ path: data.active_file || "index.html", content: data.html }] : []);
+
+          const allValid = candidateFiles.length > 0 && candidateFiles.every((f) => f && f.path && validateHtmlClient(f.content));
+          if (!allValid) {
+            const err = new Error("Incomplete response");
+            err.friendlyTitle = "Incomplete or invalid output";
+            err.friendlyDetail = "The AI returned cut-off or invalid HTML. Your working page was kept safe—please retry.";
+            err.retryable = true;
+            throw err;
           }
 
-          const targetProj = projects.find((x) => x.id === projectIdSnapshot);
-          if (!targetProj) return;
+          if (myTask.cancelled || activeTask !== myTask) return;
+
+          // Step 5: Persist to IndexedDB & render
+          setProgressStage("save");
+          const latestProj = projects.find((x) => x.id === task.projectId);
+          if (!latestProj) return;
 
           const newFilesMap = {};
-          if (Array.isArray(data.files) && data.files.length > 0) {
-            data.files.forEach((f) => { newFilesMap[f.path] = f.content; });
-          } else {
-            newFilesMap["index.html"] = data.html;
-          }
+          candidateFiles.forEach((f) => { newFilesMap[f.path] = f.content; });
 
           const nextActive = data.active_file && newFilesMap[data.active_file]
             ? data.active_file
             : (sortedFileKeys(newFilesMap)[0] || "index.html");
 
-          if ((targetProj.history || []).length === 0 && /^New Project|Untitled Project$/i.test(targetProj.name)) {
-            targetProj.name = deriveProjectName(cleanPrompt);
+          const generatedName = (data.project_name || "").trim();
+          const isPlaceholder = /^(New Project|Untitled Project)$/i.test(latestProj.name || "");
+          if (generatedName && (!latestProj.hasCustomName && (effectiveMode === "generate" || isPlaceholder))) {
+            latestProj.name = generatedName.slice(0, 48);
           }
 
-          targetProj.files = newFilesMap;
-          targetProj.activeFile = nextActive;
-          if (!Array.isArray(targetProj.openTabs)) targetProj.openTabs = [];
+          latestProj.files = newFilesMap;
+          latestProj.activeFile = nextActive;
+          if (!Array.isArray(latestProj.openTabs)) latestProj.openTabs = [];
           sortedFileKeys(newFilesMap).forEach((fn) => {
-            if (!targetProj.openTabs.includes(fn) && targetProj.openTabs.length < 6) targetProj.openTabs.push(fn);
+            if (!latestProj.openTabs.includes(fn) && latestProj.openTabs.length < 6) latestProj.openTabs.push(fn);
           });
-          if (!targetProj.openTabs.includes(nextActive)) targetProj.openTabs.unshift(nextActive);
+          if (!latestProj.openTabs.includes(nextActive)) latestProj.openTabs.unshift(nextActive);
 
           const entry = {
             id: uid("ver"),
             kind: effectiveKind,
             targetLabel: effectiveTarget ? (effectiveTarget.label || "") : "",
-            prompt: cleanPrompt,
+            prompt: task.prompt,
             updatedFiles: data.updated_files || sortedFileKeys(newFilesMap),
             files: JSON.parse(JSON.stringify(newFilesMap)),
             activeFile: nextActive,
             timestamp: new Date().toISOString(),
           };
-          targetProj.history.push(entry);
-          targetProj.activeHistoryId = entry.id;
-          targetProj.updatedAt = new Date().toISOString();
+          latestProj.history.push(entry);
+          latestProj.activeHistoryId = entry.id;
+          latestProj.updatedAt = new Date().toISOString();
           saveProjects();
 
-          lastRequestArgs = null;
-          if (activeProjectId === targetProj.id) {
+          errorRetryTask = null;
+          if (activeProjectId === latestProj.id) {
             clearSelection(false);
             renderActiveProject(true);
-            composerInput.value = "";
-            composerInput.style.height = "auto";
-            floatEditInput.value = "";
             if (window.innerWidth < 1024 && mobilePane !== "preview") {
               mobilePreviewDot.classList.remove("hidden");
             }
+            showToast(
+              `${latestProj.name} ready`,
+              `${(data.updated_files || [nextActive]).join(", ")} updated`,
+              window.innerWidth < 1024 && mobilePane !== "preview" ? "Preview" : null,
+              () => setMobilePane("preview"),
+              "success"
+            );
           } else {
             renderProjectsRail();
+            showToast(
+              `${latestProj.name} finished`,
+              `${(data.updated_files || [nextActive]).join(", ")} updated in background`,
+              "Open",
+              () => { switchProject(latestProj.id); setSidebarView("chat"); },
+              "success"
+            );
           }
         } catch (err) {
-          if (err && err.friendlyTitle) {
-            showError(err.friendlyTitle, err.friendlyDetail, err.retryable);
+          if (myTask.wakeupTimer) { clearTimeout(myTask.wakeupTimer); myTask.wakeupTimer = null; }
+          if (myTask.timeoutId) { clearTimeout(myTask.timeoutId); myTask.timeoutId = null; }
+
+          const wasCancelled = myTask.cancelled || myTask.stoppedByUser;
+          const wasTimeout = myTask.timedOut;
+
+          // Ignore stray errors if user already cancelled
+          if (wasCancelled) {
+            if (!composerInput.value.trim() && activeProjectId === task.projectId) {
+              composerInput.value = task.prompt;
+              autoResizeComposer();
+            }
+            showToast("Request cancelled", "Your prompt was restored and your page was kept safe.", null, null, "info");
+            return;
+          }
+
+          if (!composerInput.value.trim() && activeProjectId === task.projectId) {
+            composerInput.value = task.prompt;
+            autoResizeComposer();
+          }
+
+          if (wasTimeout) {
+            showError("Request timed out", "The server took too long to respond. Your working page is untouched—please try again.", true, retryCtx);
+            showToast("Request timed out", "Your existing page was kept safe.", null, null, "danger");
+          } else if (err && err.friendlyTitle) {
+            showError(err.friendlyTitle, err.friendlyDetail, err.retryable, retryCtx);
+            showToast(err.friendlyTitle, err.friendlyDetail, null, null, "danger");
           } else if (err && /failed to fetch|networkerror|load failed/i.test(String(err.message || ""))) {
-            showError("Connection interrupted", "Couldn't reach the server. Check that Django is running and try again.", true);
+            showError("Connection interrupted", "Couldn't reach the server. Check your connection and try again.", true, retryCtx);
+            showToast("Connection interrupted", "Couldn't reach the server.", null, null, "danger");
           } else {
-            showError("Something went wrong", "We couldn't finish that request right now. Please try again shortly.", true);
+            showError("Something went wrong", "We couldn't finish that request. Your existing page was kept safe.", true, retryCtx);
+            showToast("Something went wrong", "Please try again shortly.", null, null, "danger");
           }
         } finally {
-          setBusy(false, effectiveKind);
+          if (myTask.wakeupTimer) clearTimeout(myTask.wakeupTimer);
+          if (myTask.timeoutId) clearTimeout(myTask.timeoutId);
+          if (activeTask === myTask) {
+            activeTask = null;
+            setBusy(false, effectiveKind, task.projectId);
+            drainNextQueuedTask();
+          }
         }
+      }
+
+      function drainNextQueuedTask() {
+        if (isBusy || taskQueue.length === 0) return;
+        const next = taskQueue.shift();
+        renderQueue();
+        renderProjectsRail();
+        executeTask(next);
+      }
+
+      function requestTemplate(args) {
+        enqueueOrRunTask({ ...args, clearInputs: true });
       }
 
       function submitComposer() {
@@ -3247,16 +4932,23 @@
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       }
 
-      function exportActiveProject() {
+      async function exportActiveProject() {
         const p = getActiveProject();
         if (!p) return;
         const keys = sortedFileKeys(p.files);
         if (keys.length === 0) return;
-        if (keys.length === 1) {
-          downloadSingleFile(keys[0], p.files[keys[0]]);
+        const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "webloom-site";
+        const assets = projectImages[p.id] || [];
+        if (keys.length === 1 && assets.length === 0) {
+          downloadSingleFile(`${slug}.html`, p.files[keys[0]]);
         } else {
-          const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "webloom-site";
-          const zipBlob = buildZipBlob(p.files);
+          const binaryAssets = [];
+          for (const rec of assets) {
+            if (!rec.blob) continue;
+            const buf = await rec.blob.arrayBuffer();
+            binaryAssets.push({ path: rec.path, bytes: new Uint8Array(buf) });
+          }
+          const zipBlob = buildZipBlob(p.files, binaryAssets);
           const url = URL.createObjectURL(zipBlob);
           const a = document.createElement("a"); a.href = url; a.download = `${slug}.zip`;
           document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
@@ -3314,7 +5006,137 @@
         renderProjectsRail();
       });
       btnRetryRequest.addEventListener("click", () => {
-        if (lastRequestArgs && !isBusy) requestTemplate(lastRequestArgs);
+        if (errorRetryTask) enqueueOrRunTask({ ...errorRetryTask, clearInputs: true });
+      });
+      btnDismissStorageWarn.addEventListener("click", () => {
+        storageWarning.classList.add("hidden");
+        storageWarning.classList.remove("flex");
+      });
+      btnHelpTip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showTip(firstTimeTip.classList.contains("hidden"));
+      });
+      btnCloseTip.addEventListener("click", dismissTip);
+      btnGotItTip.addEventListener("click", dismissTip);
+      btnImages.addEventListener("click", openImagesModal);
+      btnCloseImages.addEventListener("click", closeImagesModal);
+      imagesModal.addEventListener("click", (e) => { if (e.target === imagesModal) closeImagesModal(); });
+
+      // Prompt box image attach (button + paste Ctrl+V + drag & drop)
+      btnAttachPromptImage.addEventListener("click", () => {
+        inputPromptImage.value = "";
+        inputPromptImage.click();
+      });
+      inputPromptImage.addEventListener("change", () => {
+        if (inputPromptImage.files && inputPromptImage.files.length) addPromptImageFiles(inputPromptImage.files);
+      });
+      composerInput.addEventListener("paste", (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        const imgFiles = [];
+        for (const item of items) {
+          if (item.kind === "file" && item.type.startsWith("image/")) {
+            const f = item.getAsFile();
+            if (f) imgFiles.push(f);
+          }
+        }
+        if (imgFiles.length > 0) {
+          e.preventDefault();
+          addPromptImageFiles(imgFiles);
+        }
+      });
+      ["dragenter", "dragover"].forEach((ev) => {
+        composerCard.addEventListener(ev, (e) => {
+          e.preventDefault();
+          composerCard.classList.add("is-drag-over");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        composerCard.addEventListener(ev, (e) => {
+          e.preventDefault();
+          if (ev === "drop" || !composerCard.contains(e.relatedTarget)) {
+            composerCard.classList.remove("is-drag-over");
+          }
+        });
+      });
+      composerCard.addEventListener("drop", (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length) addPromptImageFiles(files);
+      });
+
+      // Floating Pick bar "Replace image" button
+      btnFloatReplaceImg.addEventListener("click", () => {
+        if (!selectedTarget || selectedTarget.tag !== "img" || selectedTarget.img_index < 0) return;
+        const p = getActiveProject();
+        const doc = p && p.files[p.activeFile] ? new DOMParser().parseFromString(p.files[p.activeFile], "text/html") : null;
+        const imgEl = doc ? doc.querySelectorAll("img")[selectedTarget.img_index] : null;
+        openQuickReplaceModal({
+          img_index: selectedTarget.img_index,
+          src: imgEl ? (imgEl.getAttribute("src") || "") : "",
+          alt: imgEl ? (imgEl.getAttribute("alt") || "") : "",
+          is_logo: Boolean(selectedTarget.is_logo),
+        });
+      });
+
+      // Quick Replace modal events
+      btnCloseQr.addEventListener("click", closeQuickReplaceModal);
+      quickReplaceModal.addEventListener("click", (e) => { if (e.target === quickReplaceModal) closeQuickReplaceModal(); });
+      inputQrFile.addEventListener("change", () => {
+        const f = inputQrFile.files && inputQrFile.files[0];
+        inputQrFile.value = "";
+        if (f) handleQuickReplaceFile(f);
+      });
+      ["dragenter", "dragover"].forEach((ev) => {
+        qrDropzone.addEventListener(ev, (e) => { e.preventDefault(); qrDropzone.classList.add("is-drag-over"); });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        qrDropzone.addEventListener(ev, (e) => { e.preventDefault(); qrDropzone.classList.remove("is-drag-over"); });
+      });
+      qrDropzone.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleQuickReplaceFile(f);
+      });
+      inputUploadLibrary.addEventListener("change", async () => {
+        const file = inputUploadLibrary.files && inputUploadLibrary.files[0];
+        inputUploadLibrary.value = "";
+        if (!file) return;
+        try {
+          showImagesError("");
+          const rec = await saveUploadedImageAsset(file, /logo/i.test(file.name));
+          if (rec) {
+            renderImagesModal();
+            renderActiveFileContent(false);
+            showToast("Image uploaded", `Saved as ${rec.path} (${formatBytes(rec.size)})`, null, null, "success");
+          }
+        } catch (err) {
+          showImagesError(err && err.message ? err.message : "Upload failed.");
+        }
+      });
+      inputReplaceImage.addEventListener("change", async () => {
+        const file = inputReplaceImage.files && inputReplaceImage.files[0];
+        const idx = replacingImgIndex;
+        replacingImgIndex = null;
+        inputReplaceImage.value = "";
+        if (!file || idx === null) return;
+        try {
+          showImagesError("");
+          const p = getActiveProject();
+          const doc = p && p.files[p.activeFile] ? new DOMParser().parseFromString(p.files[p.activeFile], "text/html") : null;
+          const imgEl = doc ? doc.querySelectorAll("img")[idx] : null;
+          const isLogo = imgEl ? (/logo|brand|icon|avatar/i.test(`${imgEl.alt} ${imgEl.className}`) || Boolean(imgEl.closest("header, nav"))) : false;
+          const rec = await saveUploadedImageAsset(file, isLogo);
+          if (rec) applyImageReplacement(idx, rec);
+        } catch (err) {
+          showImagesError(err && err.message ? err.message : "Couldn't replace image.");
+        }
+      });
+      btnStopTask.addEventListener("click", stopActiveTask);
+      btnStopBubble.addEventListener("click", stopActiveTask);
+      btnStopPill.addEventListener("click", stopActiveTask);
+      btnClearQueue.addEventListener("click", () => {
+        taskQueue = [];
+        renderQueue();
+        renderProjectsRail();
       });
 
       btnAddFile.addEventListener("click", () => {
@@ -3367,6 +5189,7 @@
       btnZoomToggle.addEventListener("click", () => { fitZoom = !fitZoom; applyViewportLayout(); });
 
       modeOffBtn.addEventListener("click", () => { clearSelection(true); setSelectMode("off"); });
+      modeTextBtn.addEventListener("click", () => { clearSelection(true); setSelectMode(selectMode === "text" ? "off" : "text"); });
       modeElementBtn.addEventListener("click", () => setSelectMode(selectMode === "element" ? "off" : "element"));
       modeLassoBtn.addEventListener("click", () => setSelectMode(selectMode === "lasso" ? "off" : "lasso"));
       btnClearTargetSidebar.addEventListener("click", () => clearSelection(true));
@@ -3434,9 +5257,10 @@
       // Also hide explorer drawer cleanly on Escape
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          closeThemePopover(); closeDevicePopover(); newFileForm.classList.add("hidden");
+          closeThemePopover(); closeDevicePopover(); closeImagesModal(); closeQuickReplaceModal(); newFileForm.classList.add("hidden");
           setExplorerDrawerOpen(false);
-          if (renamingProjectId) { renamingProjectId = null; renderProjectsRail(); }
+          if (!firstTimeTip.classList.contains("hidden")) dismissTip();
+          else if (renamingProjectId) { renamingProjectId = null; renderProjectsRail(); }
           else if (sidebarView === "projects") setSidebarView("chat");
           else if (selectedTarget) clearSelection(true);
           else if (selectMode !== "off") setSelectMode("off");
@@ -3448,6 +5272,16 @@
         if (msg.type === "ready") {
           postToIframe({ type: "set-accent", accent: THEME_ACCENTS[currentTheme] || "#4f46e5" });
           postToIframe({ type: "set-mode", mode: selectMode });
+          postToIframe({ type: "get-viewport" });
+        } else if (msg.type === "viewport-info" && typeof msg.innerWidth === "number") {
+          measuredIframeDims = { width: Math.round(msg.innerWidth), height: Math.round(msg.innerHeight) };
+          if (activeDevice.width) {
+            viewportMetaDims.textContent = `${measuredIframeDims.width} × ${measuredIframeDims.height}px`;
+          }
+        } else if (msg.type === "text-edited" && msg.payload) {
+          applyDirectTextEdit(msg.payload);
+        } else if (msg.type === "replace-image-click" && msg.payload) {
+          openQuickReplaceModal(msg.payload);
         } else if (msg.type === "navigate" && msg.href) {
           const p = getActiveProject();
           const fname = sanitizeFilename(msg.href, "index.html");
@@ -3489,18 +5323,21 @@
         });
       });
 
-      /* ========= Init ========= */
-      setTheme(currentTheme);
-      renderDeviceOptions();
-      loadProjects();
-      setSidebarOpen(true);
-      setSidebarView("chat");
-      setTab("preview");
-      if (window.innerWidth < 1024) setMobilePane("chat");
-      else document.body.setAttribute("data-mobile-pane", "chat");
-      setSelectMode("off");
-      setCodeViewMode("select");
-      renderActiveProject(false);
+      /* ========= Init (async IndexedDB hydration) ========= */
+      (async function init() {
+        setTheme(currentTheme);
+        renderDeviceOptions();
+        await loadProjects();
+        setSidebarOpen(true);
+        setSidebarView("chat");
+        setTab("preview");
+        if (window.innerWidth < 1024) setMobilePane("chat");
+        else document.body.setAttribute("data-mobile-pane", "chat");
+        setSelectMode("off");
+        setCodeViewMode("select");
+        renderActiveProject(false);
+        maybeShowFirstTimeTip();
+      })();
     })();
   </script>
 </body>
