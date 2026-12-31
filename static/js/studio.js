@@ -403,10 +403,22 @@ function renderProjectsRail() {
     }
 
     const card = document.createElement("div");
-    card.className = "cursor-pointer p-3";
-    card.addEventListener("click", () => {
+    card.className = "cursor-pointer rounded-2xl p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-[-2px]";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `Open project ${proj.name}${isActive ? " (active)" : ""}`);
+    if (isActive) card.setAttribute("aria-current", "true");
+    const openProj = () => {
       if (proj.id !== activeProjectId) switchProject(proj.id);
       setSidebarView("chat");
+    };
+    card.addEventListener("click", openProj);
+    card.addEventListener("keydown", (e) => {
+      if (e.target !== card) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openProj();
+      }
     });
 
     const top = document.createElement("div");
@@ -459,14 +471,16 @@ function renderProjectsRail() {
     info.appendChild(meta);
     left.appendChild(info);
 
+    // Always visible & discoverable on touch devices; subtly enhanced on desktop hover/focus
     const actions = document.createElement("div");
-    actions.className = "flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100 " + (deletingProjectId === proj.id ? "!opacity-100" : "");
+    actions.className = "flex shrink-0 items-center gap-0.5 opacity-100 transition md:opacity-75 md:group-hover:opacity-100 md:group-focus-within:opacity-100";
 
     if (deletingProjectId === proj.id) {
       const confirmBtn = document.createElement("button");
       confirmBtn.type = "button";
       confirmBtn.textContent = "Delete?";
-      confirmBtn.className = "rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-rose-700";
+      confirmBtn.setAttribute("aria-label", `Confirm delete ${proj.name}`);
+      confirmBtn.className = "touch-target rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-rose-700";
       confirmBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         deleteProject(proj.id);
@@ -476,7 +490,8 @@ function renderProjectsRail() {
       const renBtn = document.createElement("button");
       renBtn.type = "button";
       renBtn.title = "Rename";
-      renBtn.className = "rounded-lg p-1.5 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
+      renBtn.setAttribute("aria-label", `Rename ${proj.name}`);
+      renBtn.className = "touch-target inline-flex items-center justify-center rounded-lg p-1.5 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
       renBtn.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
       renBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -487,7 +502,8 @@ function renderProjectsRail() {
       const dupBtn = document.createElement("button");
       dupBtn.type = "button";
       dupBtn.title = "Duplicate";
-      dupBtn.className = "rounded-lg p-1.5 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
+      dupBtn.setAttribute("aria-label", `Duplicate ${proj.name}`);
+      dupBtn.className = "touch-target inline-flex items-center justify-center rounded-lg p-1.5 text-theme-muted hover:bg-black/10 hover:text-theme-primary";
       dupBtn.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
       dupBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -497,7 +513,8 @@ function renderProjectsRail() {
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.title = "Delete";
-      delBtn.className = "rounded-lg p-1.5 text-theme-muted hover:bg-rose-500/15 hover:text-rose-500";
+      delBtn.setAttribute("aria-label", `Delete ${proj.name}`);
+      delBtn.className = "touch-target inline-flex items-center justify-center rounded-lg p-1.5 text-theme-muted hover:bg-rose-500/15 hover:text-rose-500";
       delBtn.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
       delBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -1609,14 +1626,48 @@ function renderImagesModal() {
   });
 }
 
+let lastModalTrigger = null;
+
+function getFocusableInModal(modalEl) {
+  if (!modalEl) return [];
+  return Array.from(
+    modalEl.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+  ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+}
+
+function getActiveOpenModal() {
+  if (!resetConfirmModal.classList.contains("hidden")) return resetConfirmModal;
+  if (!quickReplaceModal.classList.contains("hidden")) return quickReplaceModal;
+  if (!imagesModal.classList.contains("hidden")) return imagesModal;
+  return null;
+}
+
+function captureModalTrigger() {
+  if (document.activeElement && document.activeElement !== document.body) {
+    lastModalTrigger = document.activeElement;
+  }
+}
+
+function restoreModalFocus() {
+  const trigger = lastModalTrigger;
+  lastModalTrigger = null;
+  if (trigger && typeof trigger.focus === "function" && trigger.isConnected) {
+    requestAnimationFrame(() => trigger.focus());
+  }
+}
+
 function openImagesModal() {
+  captureModalTrigger();
   imagesModal.classList.remove("hidden");
   imagesModal.classList.add("flex");
   renderImagesModal();
+  if (btnCloseImages) btnCloseImages.focus();
 }
 function closeImagesModal() {
+  const wasOpen = !imagesModal.classList.contains("hidden");
   imagesModal.classList.add("hidden");
   imagesModal.classList.remove("flex");
+  if (wasOpen) restoreModalFocus();
 }
 
 /* ========= First-Time Onboarding Tip ========= */
@@ -2056,14 +2107,18 @@ function openQuickReplaceModal(payload) {
     qrLibraryGrid.appendChild(btn);
   });
 
+  captureModalTrigger();
   quickReplaceModal.classList.remove("hidden");
   quickReplaceModal.classList.add("flex");
+  if (btnCloseQr) btnCloseQr.focus();
 }
 
 function closeQuickReplaceModal() {
+  const wasOpen = !quickReplaceModal.classList.contains("hidden");
   quickReplaceModal.classList.add("hidden");
   quickReplaceModal.classList.remove("flex");
   quickReplaceTarget = null;
+  if (wasOpen) restoreModalFocus();
 }
 
 async function handleQuickReplaceFile(file) {
@@ -2905,6 +2960,7 @@ btnSaveRawCode.addEventListener("click", () => {
 function openResetConfirmModal() {
   const p = getActiveProject();
   if (!p) return;
+  captureModalTrigger();
   const pageCount = sortedFileKeys(p.files).length;
   const verCount = (p.history || []).length;
   resetConfirmProjectName.textContent = p.name || "this project";
@@ -2914,8 +2970,10 @@ function openResetConfirmModal() {
   btnCancelReset.focus();
 }
 function closeResetConfirmModal() {
+  const wasOpen = !resetConfirmModal.classList.contains("hidden");
   resetConfirmModal.classList.add("hidden");
   resetConfirmModal.classList.remove("flex");
+  if (wasOpen) restoreModalFocus();
 }
 function performProjectReset() {
   const p = getActiveProject();
@@ -2934,8 +2992,30 @@ resetConfirmModal.addEventListener("click", (e) => {
   if (e.target === resetConfirmModal) closeResetConfirmModal();
 });
 
-// Also hide explorer drawer cleanly on Escape
+// Modal focus trapping & Escape handling (plus explorer drawer close)
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") {
+    const openModal = getActiveOpenModal();
+    if (openModal) {
+      const focusable = getFocusableInModal(openModal);
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !openModal.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !openModal.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+  }
   if (e.key === "Escape") {
     closeThemePopover(); closeDevicePopover(); closeExportPopover(); closeImagesModal(); closeQuickReplaceModal(); closeResetConfirmModal(); newFileForm.classList.add("hidden");
     setExplorerDrawerOpen(false);

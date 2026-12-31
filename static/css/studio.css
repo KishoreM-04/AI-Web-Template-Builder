@@ -12,7 +12,7 @@
   --border-strong: #cdd4e2;
   --text-primary: #111827;
   --text-secondary: #4b5563;
-  --text-muted: #7c8799;
+  --text-muted: #5b6577;
   --accent: #4f46e5;
   --accent-hover: #4338ca;
   --accent-soft: rgba(79, 70, 229, 0.09);
@@ -68,9 +68,9 @@
   --border-strong: #2f384e;
   --text-primary: #f1f5f9;
   --text-secondary: #a1adc2;
-  --text-muted: #6c7991;
-  --accent: #6366f1;
-  --accent-hover: #818cf8;
+  --text-muted: #8492aa;
+  --accent: #4f46e5;
+  --accent-hover: #6366f1;
   --accent-soft: rgba(99, 102, 241, 0.16);
   --accent-border: rgba(129, 140, 248, 0.36);
   --accent-text: #a5b4fc;
@@ -124,7 +124,7 @@
   --border-strong: #283e66;
   --text-primary: #eef6ff;
   --text-secondary: #98b0cf;
-  --text-muted: #5f7a9e;
+  --text-muted: #7b96bb;
   --accent: #0ea5e9;
   --accent-hover: #38bdf8;
   --accent-soft: rgba(14, 165, 233, 0.16);
@@ -180,12 +180,12 @@
   --border-strong: #cfc2b2;
   --text-primary: #211c17;
   --text-secondary: #5e554a;
-  --text-muted: #8c8173;
-  --accent: #c25e36;
-  --accent-hover: #a84d2a;
-  --accent-soft: rgba(194, 94, 54, 0.11);
-  --accent-border: rgba(194, 94, 54, 0.3);
-  --accent-text: #a84d2a;
+  --text-muted: #6b6154;
+  --accent: #a84d2a;
+  --accent-hover: #8f3f21;
+  --accent-soft: rgba(168, 77, 42, 0.11);
+  --accent-border: rgba(168, 77, 42, 0.3);
+  --accent-text: #8f3f21;
   --accent-contrast: #ffffff;
   --accent-glow: rgba(194, 94, 54, 0.28);
   --primary-btn-bg: #261f19;
@@ -236,11 +236,11 @@
   --border-strong: #bacbc0;
   --text-primary: #0f211c;
   --text-secondary: #435c53;
-  --text-muted: #6f887e;
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-soft: rgba(13, 148, 136, 0.11);
-  --accent-border: rgba(13, 148, 136, 0.3);
+  --text-muted: #51685f;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: rgba(15, 118, 110, 0.11);
+  --accent-border: rgba(15, 118, 110, 0.3);
   --accent-text: #0f766e;
   --accent-contrast: #ffffff;
   --accent-glow: rgba(13, 148, 136, 0.28);
@@ -854,4 +854,38 @@ select:focus-visible {
   background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.12) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: wbShimmer 1.8s linear infinite;
+}
+
+/* Minimum comfortable touch target sizing on touch/coarse-pointer devices */
+@media (pointer: coarse), (max-width: 1023px) {
+  .touch-target {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+/* Respect prefers-reduced-motion across ALL animations & transitions */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ai-orb,
+  .pulse-dot,
+  .toolbar-progress-bar,
+  .is-busy-shimmer,
+  .pop-in,
+  .iframe-reveal-layer.is-revealing #preview-iframe,
+  .ai-reveal-backdrop,
+  .ai-reveal-beam {
+    animation: none !important;
+  }
+  .iframe-reveal-layer.is-revealing .ai-reveal-curtain {
+    display: none !important;
+  }
+  .preset-btn:hover:not(:disabled) {
+    transform: none !important;
+  }
 }

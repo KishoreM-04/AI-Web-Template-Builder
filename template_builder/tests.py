@@ -197,6 +197,8 @@ class WebloomTestSuite(SimpleTestCase):
             const clearSelection = () => {{}};
             const renderActiveProject = () => rendered++;
             const showToast = () => {{}};
+            const captureModalTrigger = () => {{}};
+            const restoreModalFocus = () => {{}};
             {open_fn}
             {close_fn}
             {perform_fn}

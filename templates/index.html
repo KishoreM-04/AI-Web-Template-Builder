@@ -607,19 +607,19 @@
           <div id="studio-toolbar" class="surface border-theme relative z-20 flex min-h-[44px] shrink-0 items-center justify-between gap-2 overflow-visible border-b px-2 py-1.5 sm:px-4 lg:h-11 lg:flex-nowrap lg:py-0">
             <div class="flex min-w-0 shrink-0 items-center gap-1.5">
               <div class="surface-2 hidden items-center rounded-lg border p-0.5 sm:inline-flex" role="group" aria-label="Device category">
-                <button type="button" data-cat="fluid" title="Fluid Full Width" class="cat-btn pill-active rounded-md p-1.5 transition">
+                <button type="button" data-cat="fluid" title="Fluid Full Width" aria-label="Fluid Full Width" class="cat-btn pill-active rounded-md p-1.5 transition">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
                 </button>
-                <button type="button" data-cat="desktop" title="Desktop sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
+                <button type="button" data-cat="desktop" title="Desktop sizes" aria-label="Desktop sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
                 </button>
-                <button type="button" data-cat="laptop" title="Laptop sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
+                <button type="button" data-cat="laptop" title="Laptop sizes" aria-label="Laptop sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>
                 </button>
-                <button type="button" data-cat="tablet" title="Tablet sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
+                <button type="button" data-cat="tablet" title="Tablet sizes" aria-label="Tablet sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
                 </button>
-                <button type="button" data-cat="mobile" title="Mobile sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
+                <button type="button" data-cat="mobile" title="Mobile sizes" aria-label="Mobile sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
                 </button>
               </div>
@@ -644,7 +644,7 @@
                 </div>
               </div>
 
-              <button id="btn-rotate" type="button" disabled title="Rotate Portrait / Landscape" class="btn-outline-theme inline-flex items-center justify-center rounded-lg p-1.5 transition disabled:cursor-not-allowed disabled:opacity-40">
+              <button id="btn-rotate" type="button" disabled title="Rotate Portrait / Landscape" aria-label="Rotate preview orientation" class="btn-outline-theme touch-target inline-flex items-center justify-center rounded-lg p-1.5 transition disabled:cursor-not-allowed disabled:opacity-40">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="10" height="14" rx="2"></rect><path d="M18 4a4 4 0 0 1 3 4v1"></path><polyline points="19 7 21 9 23 7"></polyline></svg>
               </button>
 
@@ -656,25 +656,25 @@
             <!-- Interaction Mode: Interact | Text | Pick | Lasso + Images + Help -->
             <div id="toolbar-controls-scroll" class="flex min-w-0 items-center gap-1.5">
               <div class="surface-2 inline-flex shrink-0 items-center rounded-lg border p-0.5" role="group" aria-label="Preview interaction mode">
-                <button id="mode-off" type="button" title="Interact normally (links switch pages!)" class="pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition">
+                <button id="mode-off" type="button" title="Interact normally (links switch pages!)" aria-label="Interact mode" class="pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path></svg>
                   <span class="hidden xl:inline">Interact</span>
                 </button>
-                <button id="mode-text" type="button" disabled title="Click any text in preview to edit directly (no AI call)" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                <button id="mode-text" type="button" disabled title="Click any text in preview to edit directly (no AI call)" aria-label="Direct text edit mode" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
                   <span class="hidden md:inline">Text</span>
                 </button>
-                <button id="mode-element" type="button" disabled title="Pick: select one element to edit with AI" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                <button id="mode-element" type="button" disabled title="Pick: select one element to edit with AI" aria-label="Pick element mode" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><circle cx="12" cy="12" r="2"></circle></svg>
                   <span class="hidden md:inline">Pick</span>
                 </button>
-                <button id="mode-lasso" type="button" disabled title="Lasso: draw around an area to edit with AI" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                <button id="mode-lasso" type="button" disabled title="Lasso: draw around an area to edit with AI" aria-label="Lasso selection mode" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"></path><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"></path><circle cx="5" cy="16" r="2"></circle></svg>
                   <span class="hidden md:inline">Lasso</span>
                 </button>
               </div>
 
-              <button id="btn-images" type="button" disabled title="Upload or replace logo & photos" class="btn-outline-theme inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40">
+              <button id="btn-images" type="button" disabled title="Upload or replace logo & photos" aria-label="Manage logos and photos" class="btn-outline-theme inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
                 <span class="hidden xl:inline">Images</span>
               </button>
