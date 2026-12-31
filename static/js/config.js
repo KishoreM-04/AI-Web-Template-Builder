@@ -113,6 +113,23 @@ function deriveProjectName(promptText) {
   return words.length > 32 ? words.slice(0, 32).trim() + "…" : words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+function ensureViewportMeta(html) {
+  const input = String(html || "");
+  if (!input.trim()) return input;
+  // Do not duplicate an existing viewport meta tag
+  if (/<meta\b[^>]*\bname\s*=\s*["']viewport["'][^>]*>/i.test(input)) {
+    return input;
+  }
+  const viewportTag = '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />\n';
+  if (/<head\b[^>]*>/i.test(input)) {
+    return input.replace(/<head\b[^>]*>/i, (match) => `${match}\n${viewportTag}`);
+  }
+  if (/<html\b[^>]*>/i.test(input)) {
+    return input.replace(/<html\b[^>]*>/i, (match) => `${match}\n<head>\n${viewportTag}</head>`);
+  }
+  return `<head>\n${viewportTag}</head>\n${input}`;
+}
+
 function getActiveProject() {
   return projects.find((p) => p.id === activeProjectId) || null;
 }

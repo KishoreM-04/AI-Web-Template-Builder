@@ -604,8 +604,8 @@
           </div>
 
           <!-- Preview Toolbar -->
-          <div id="studio-toolbar" class="surface border-theme relative z-20 flex min-h-[44px] shrink-0 flex-wrap items-center justify-between gap-2 overflow-visible border-b px-2.5 py-1.5 sm:px-4 lg:h-11 lg:flex-nowrap lg:py-0">
-            <div class="flex min-w-0 items-center gap-1.5">
+          <div id="studio-toolbar" class="surface border-theme relative z-20 flex min-h-[44px] shrink-0 items-center justify-between gap-2 overflow-visible border-b px-2 py-1.5 sm:px-4 lg:h-11 lg:flex-nowrap lg:py-0">
+            <div class="flex min-w-0 shrink-0 items-center gap-1.5">
               <div class="surface-2 hidden items-center rounded-lg border p-0.5 sm:inline-flex" role="group" aria-label="Device category">
                 <button type="button" data-cat="fluid" title="Fluid Full Width" class="cat-btn pill-active rounded-md p-1.5 transition">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
@@ -654,7 +654,7 @@
             </div>
 
             <!-- Interaction Mode: Interact | Text | Pick | Lasso + Images + Help -->
-            <div class="flex shrink-0 items-center gap-1.5">
+            <div id="toolbar-controls-scroll" class="flex min-w-0 items-center gap-1.5">
               <div class="surface-2 inline-flex shrink-0 items-center rounded-lg border p-0.5" role="group" aria-label="Preview interaction mode">
                 <button id="mode-off" type="button" title="Interact normally (links switch pages!)" class="pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path></svg>
@@ -726,7 +726,7 @@
           <div id="preview-pages-bar" class="surface-2 border-theme no-scrollbar hidden shrink-0 items-center gap-1 overflow-x-auto border-b px-3 py-1.5"></div>
 
           <!-- Live Preview Pane -->
-          <div id="preview-pane" class="canvas-dots slim-scroll relative flex min-h-0 flex-1 flex-col items-center overflow-auto p-4 sm:p-6">
+          <div id="preview-pane" data-preview-mode="fluid" class="canvas-dots slim-scroll relative flex min-h-0 min-w-0 flex-1 flex-col items-center">
             <div id="empty-state" class="surface card-shadow my-auto flex w-full max-w-md flex-col items-center rounded-3xl border p-8 text-center">
               <div class="surface-2 border-theme mb-5 w-full max-w-[230px] overflow-hidden rounded-2xl border shadow-sm">
                 <div class="border-theme flex items-center gap-1.5 border-b px-3 py-2">
@@ -752,8 +752,8 @@
               </p>
             </div>
 
-            <div id="preview-wrapper" class="hidden w-full flex-col items-center">
-              <div id="viewport-meta" class="surface border-theme mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium text-theme-secondary shadow-sm">
+            <div id="preview-wrapper" class="hidden min-h-0 min-w-0 w-full flex-col items-center">
+              <div id="viewport-meta" class="surface border-theme mb-3 inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium text-theme-secondary shadow-sm">
                 <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);"></span>
                 <span id="viewport-meta-file" class="font-mono text-[10.5px] text-theme-primary">index.html</span>
                 <span class="opacity-35">·</span>
@@ -763,17 +763,19 @@
                 <span id="viewport-meta-scale" class="hidden font-mono text-[10px] opacity-75"></span>
               </div>
 
-              <div id="iframe-stage" class="relative flex w-full justify-center transition-[width,height] duration-200">
+              <div id="iframe-stage" class="relative flex min-h-0 min-w-0 justify-center">
                 <div
                   id="iframe-shell"
-                  class="frame-shadow flex flex-col overflow-hidden bg-white transition-all duration-200"
-                  style="transform-origin: top center; border: 1px solid var(--border); border-radius: 14px; width: 100%; height: 640px;"
+                  class="frame-shadow flex min-h-0 min-w-0 flex-col overflow-hidden bg-white"
                 >
                   <div id="device-bezel-top" class="hidden h-7 shrink-0 items-center justify-center" style="background-color: var(--bezel);">
                     <div class="h-1.5 w-16 rounded-full bg-white/20"></div>
                   </div>
                   <div id="iframe-reveal-layer" class="iframe-reveal-layer">
-                    <iframe id="preview-iframe" title="Website preview" sandbox="allow-scripts" referrerpolicy="no-referrer" class="h-full w-full flex-1 border-0 bg-white"></iframe>
+                    <!-- allow-same-origin avoids the Chromium mobile DPR>1 OOPIF bug that shrinks
+                         opaque-origin srcdoc iframes by 1/devicePixelRatio (e.g. 412px -> 157px / 275px).
+                         Keep allow-top-navigation and allow-popups disabled; postMessage stays strictly validated. -->
+                    <iframe id="preview-iframe" title="Website preview" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" class="h-full w-full flex-1 border-0 bg-white"></iframe>
                     <div class="ai-reveal-curtain" aria-hidden="true">
                       <div class="ai-reveal-backdrop"></div>
                       <div class="ai-reveal-beam"></div>

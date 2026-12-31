@@ -289,7 +289,7 @@ function setMobilePane(pane) {
   if (pane === "preview") {
     mobilePreviewDot.classList.add("hidden");
     setTab("preview");
-    if (getActiveHtml()) requestAnimationFrame(() => applyViewportLayout());
+    if (getActiveHtml()) scheduleViewportLayout();
   } else if (pane === "code") {
     setTab("code");
   } else if (pane === "projects") {
@@ -930,10 +930,66 @@ function renderDeviceOptions() {
   });
 }
 
+let previewResizeRaf = null;
+let previewResizeObserver = null;
+
+function resetPreviewInlineStyles() {
+  const stage = iframeStage;
+  const shell = iframeShell;
+  const layer = iframeRevealLayer;
+  const frame = previewIframe;
+
+  [stage, shell, layer, frame].forEach((el) => {
+    if (!el) return;
+    el.style.position = "";
+    el.style.top = "";
+    el.style.left = "";
+    el.style.width = "";
+    el.style.height = "";
+    el.style.minWidth = "";
+    el.style.minHeight = "";
+    el.style.maxWidth = "";
+    el.style.maxHeight = "";
+    el.style.margin = "";
+    el.style.padding = "";
+    el.style.flex = "";
+    el.style.transform = "";
+    el.style.transformOrigin = "";
+    el.style.borderWidth = "";
+    el.style.borderRadius = "";
+    el.style.borderColor = "";
+    el.style.boxShadow = "";
+  });
+}
+
+function scheduleViewportLayout() {
+  if (previewResizeRaf) cancelAnimationFrame(previewResizeRaf);
+  previewResizeRaf = requestAnimationFrame(() => {
+    previewResizeRaf = null;
+    if (getActiveHtml() && activeTab === "preview") {
+      applyViewportLayout();
+    }
+  });
+}
+
+function initPreviewResizeObserver() {
+  if (previewResizeObserver || typeof ResizeObserver === "undefined" || !previewPane) return;
+  previewResizeObserver = new ResizeObserver(() => {
+    if (getActiveHtml() && activeTab === "preview" && !previewPane.classList.contains("hidden")) {
+      scheduleViewportLayout();
+    }
+  });
+  previewResizeObserver.observe(previewPane);
+}
+
 function applyViewportLayout() {
   const isFluid = !activeDevice.width;
   const isHandheld = activeDevice.kind === "phone" || activeDevice.kind === "tablet";
-  const dims = isFluid ? { width: null, height: null } : (isLandscape && isHandheld ? { width: activeDevice.height, height: activeDevice.width } : { width: activeDevice.width, height: activeDevice.height });
+  const dims = isFluid
+    ? { width: null, height: null }
+    : (isLandscape && isHandheld
+      ? { width: activeDevice.height, height: activeDevice.width }
+      : { width: activeDevice.width, height: activeDevice.height });
   const p = getActiveProject();
 
   document.querySelectorAll(".cat-btn").forEach((btn) => {
@@ -951,34 +1007,30 @@ function applyViewportLayout() {
   deviceBezelTop.classList.toggle("hidden", !isHandheld); deviceBezelTop.classList.toggle("flex", isHandheld);
   deviceBezelBottom.classList.toggle("hidden", !isHandheld); deviceBezelBottom.classList.toggle("flex", isHandheld);
 
-  const availableW = Math.max(240, previewPane.clientWidth - 36);
-  const availableH = Math.max(360, previewPane.clientHeight - 88);
+  // Always clear stale inline dimensions/transforms from the previous mode before applying the next mode
+  resetPreviewInlineStyles();
+  previewPane.setAttribute("data-preview-mode", isFluid ? "fluid" : "device");
 
   if (isFluid) {
-    const fh = Math.max(540, availableH);
-    iframeShell.style.width = "100%";
-    iframeShell.style.height = `${fh}px`;
-    iframeShell.style.maxWidth = "100%";
-    iframeShell.style.borderRadius = "14px";
-    iframeShell.style.borderWidth = "1px";
-    iframeShell.style.borderColor = "var(--border)";
-    iframeShell.style.transform = "none";
-    iframeRevealLayer.style.width = "100%";
-    iframeRevealLayer.style.height = `${fh}px`;
-    previewIframe.style.width = "100%";
-    previewIframe.style.height = "100%";
-    previewIframe.style.minWidth = "0";
-    previewIframe.style.minHeight = "0";
-    previewIframe.style.maxWidth = "none";
-    previewIframe.style.maxHeight = "none";
-    iframeStage.style.width = "100%";
-    iframeStage.style.height = `${fh}px`;
     viewportMetaScale.classList.add("hidden");
     zoomLabel.textContent = "Fit";
+    postToIframe({ type: "get-viewport" });
     return;
   }
 
   // Exact CSS viewport dimensions inside the iframe — zoom ONLY via transform: scale() on #iframe-shell
+  const paneCs = window.getComputedStyle(previewPane);
+  const padX = (parseFloat(paneCs.paddingLeft) || 0) + (parseFloat(paneCs.paddingRight) || 0);
+  const padY = (parseFloat(paneCs.paddingTop) || 0) + (parseFloat(paneCs.paddingBottom) || 0);
+  const metaEl = document.getElementById("viewport-meta");
+  const metaH = (metaEl && metaEl.offsetParent !== null) ? (metaEl.offsetHeight + 12) : 0;
+
+  // Fallback to window dimensions only if previewPane is temporarily hidden (0×0)
+  const rawW = previewPane.clientWidth > 0 ? previewPane.clientWidth - padX : window.innerWidth - 24;
+  const rawH = previewPane.clientHeight > 0 ? previewPane.clientHeight - padY - metaH : window.innerHeight - 180;
+  const availableW = Math.max(200, rawW);
+  const availableH = Math.max(240, rawH);
+
   const borderSide = isHandheld ? 6 : 1;
   const bezelTopH = isHandheld ? 28 : 0;
   const bezelBottomH = isHandheld ? 20 : 0;
@@ -2951,11 +3003,16 @@ window.addEventListener("resize", () => {
     if (getActiveHtml() && activeTab === "preview") applyViewportLayout();
   });
 });
+window.addEventListener("orientationchange", () => scheduleViewportLayout());
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", () => scheduleViewportLayout());
+}
 
 /* ========= Init (async IndexedDB hydration) ========= */
 (async function init() {
   setTheme(currentTheme);
   renderDeviceOptions();
+  initPreviewResizeObserver();
   await loadProjects();
   setSidebarOpen(true);
   setSidebarView("chat");

@@ -487,15 +487,174 @@ body {
   80% { opacity: 0.35; }
   100% { opacity: 0; }
 }
+/* ========= Preview Canvas: Fluid vs Simulated Device Modes ========= */
+#preview-pane {
+  min-width: 0;
+  min-height: 0;
+}
+#preview-wrapper {
+  min-width: 0;
+  min-height: 0;
+}
+#iframe-stage {
+  min-width: 0;
+  min-height: 0;
+}
 .iframe-reveal-layer {
-  position: relative; flex: 0 0 auto; display: block; overflow: hidden; background-color: #ffffff;
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #ffffff;
 }
 #preview-iframe {
-  display: block; border: 0; background-color: #ffffff;
+  display: block;
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: #ffffff;
 }
 #iframe-shell {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #ffffff;
+  transform-origin: top center;
+}
+
+/* Fluid Full Width: fills 100% of the available preview area with independent iframe scrolling */
+#preview-pane[data-preview-mode="fluid"] {
+  overflow: hidden;
+  padding: 0;
+}
+#preview-pane[data-preview-mode="fluid"] #preview-wrapper {
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+#preview-pane[data-preview-mode="fluid"] #iframe-stage {
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+#preview-pane[data-preview-mode="fluid"] #iframe-shell {
+  box-sizing: border-box !important;
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+#preview-pane[data-preview-mode="fluid"] #iframe-reveal-layer {
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+}
+#preview-pane[data-preview-mode="fluid"] #preview-iframe {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+}
+
+/* Desktop Fluid: subtle framed margin while still filling 100% of available canvas */
+@media (min-width: 1024px) {
+  #preview-pane[data-preview-mode="fluid"] {
+    padding: 12px 16px 16px;
+  }
+  #preview-pane[data-preview-mode="fluid"] #iframe-shell {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-frame);
+  }
+}
+
+/* Mobile / Tablet Fluid: hide redundant meta pill to maximize live preview canvas */
+@media (max-width: 1023px) {
+  #preview-pane[data-preview-mode="fluid"] #viewport-meta {
+    display: none !important;
+  }
+}
+
+/* Simulated Device Mode (Desktop / Laptop / Tablet / Phone / Custom): exact CSS dims + centered zoom */
+#preview-pane[data-preview-mode="device"] {
+  overflow: auto;
+  padding: 12px;
+}
+@media (min-width: 640px) {
+  #preview-pane[data-preview-mode="device"] {
+    padding: 20px 24px;
+  }
+}
+#preview-pane[data-preview-mode="device"] #preview-wrapper {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+}
+#preview-pane[data-preview-mode="device"] #iframe-stage {
+  flex: 0 0 auto;
+  margin-left: auto;
+  margin-right: auto;
+}
+#preview-pane[data-preview-mode="device"] #iframe-shell {
   box-sizing: content-box !important;
   flex: 0 0 auto;
+}
+#preview-pane[data-preview-mode="device"] #iframe-reveal-layer {
+  flex: 0 0 auto;
+}
+#preview-pane[data-preview-mode="device"] #preview-iframe {
+  flex: 0 0 auto;
+}
+
+/* Single-row mobile preview toolbar with unclipped popovers */
+@media (max-width: 1023px) {
+  #studio-toolbar {
+    min-height: 44px;
+    flex-wrap: nowrap;
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+  #toolbar-controls-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #toolbar-controls-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  #device-active-name {
+    max-width: 82px;
+  }
 }
 /* Toast notifications */
 .toast-stack {

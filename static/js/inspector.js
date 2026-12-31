@@ -600,7 +600,7 @@ if (imgTarget && !isUiNode(imgTarget) && !link) {
 }
 if (link) {
   var href = (link.getAttribute("href") || "").trim();
-  if (href && !/^(https?:|mailto:|tel:|#|javascript:|data:|vbscript:|\/\/)/i.test(href) && href.indexOf("..") === -1 && /\\.html?(#|$)/i.test(href)) {
+  if (href && !/^(https?:|mailto:|tel:|#|javascript:|data:|vbscript:|\\/\\/)/i.test(href) && href.indexOf("..") === -1 && /\\.html?(#|$)/i.test(href)) {
     e.preventDefault();
     var cleanHref = href.replace(/^\\.\\//, "").split("#")[0].split("?")[0];
     window.parent.postMessage({ source: "webloom-inspector", type: "navigate", href: cleanHref }, "*");
@@ -723,7 +723,8 @@ function resolvePreviewAssets(html, projectId) {
 
 function injectInspector(html) {
   if (!html) return "";
-  const withAssets = resolvePreviewAssets(html, activeProjectId);
+  const withViewport = typeof ensureViewportMeta === "function" ? ensureViewportMeta(html) : html;
+  const withAssets = resolvePreviewAssets(withViewport, activeProjectId);
   const snippet = buildInspectorSnippet(THEME_ACCENTS[currentTheme] || "#4f46e5");
   if (/<\/body>(?![\s\S]*<\/body>)/i.test(withAssets)) {
     return withAssets.replace(/<\/body>(?![\s\S]*<\/body>)/i, snippet + "\n</body>");

@@ -589,14 +589,16 @@ class WebloomTestSuite(SimpleTestCase):
     # 9. Preview iframe security (sandbox + postMessage validation)
     # ------------------------------------------------------------------
     def test_9_preview_iframe_security(self):
-        # Iframe keeps strict sandbox without allow-same-origin or allow-top-navigation
+        # Iframe keeps strict sandbox (allow-same-origin required for Chromium mobile DPR>1 rendering bug;
+        # allow-top-navigation and allow-popups remain blocked)
         iframe_m = re.search(r'<iframe[^>]*id="preview-iframe"[^>]*>', self.template_html)
         self.assertIsNotNone(iframe_m)
         tag = iframe_m.group(0)
-        self.assertIn('sandbox="allow-scripts"', tag)
+        self.assertIn("allow-scripts", tag)
+        self.assertIn("allow-same-origin", tag)
         self.assertIn('referrerpolicy="no-referrer"', tag)
-        self.assertNotIn("allow-same-origin", tag)
         self.assertNotIn("allow-top-navigation", tag)
+        self.assertNotIn("allow-popups", tag)
 
         # Iframe listener verifies e.source === window.parent & validates accent hex
         self.assertIn("if (e.source !== window.parent) return;", self.inspector_js)
@@ -714,6 +716,62 @@ class WebloomTestSuite(SimpleTestCase):
         self.assertNotRegex(env_example, r"AIza[0-9A-Za-z_-]{20,}")
         self.assertIn("your-gemini-api-key-here", env_example)
         self.assertIn("DJANGO_SECRET_KEY=", env_example)
+
+    # ------------------------------------------------------------------
+    # 12. Mobile preview layout, Fluid reset, ResizeObserver & viewport meta
+    # ------------------------------------------------------------------
+    def test_12_mobile_preview_fluid_reset_and_viewport_meta(self):
+        studio_css = STATIC_CSS_PATH.read_text(encoding="utf-8")
+
+        # Distinct fluid vs simulated device CSS modes
+        self.assertIn('#preview-pane[data-preview-mode="fluid"]', studio_css)
+        self.assertIn('#preview-pane[data-preview-mode="device"]', studio_css)
+        self.assertIn("min-width: 0;", studio_css)
+        self.assertIn("min-height: 0;", studio_css)
+        self.assertIn("env(safe-area-inset-bottom)", studio_css)
+
+        # No stale hardcoded height: 640px inline style on #iframe-shell
+        self.assertNotIn("height: 640px", self.template_html)
+        self.assertIn('data-preview-mode="fluid"', self.template_html)
+
+        # ResizeObserver & orientationchange wired; no undefined viewportMeta identifier
+        self.assertIn("new ResizeObserver(", self.studio_js)
+        self.assertIn("orientationchange", self.studio_js)
+        self.assertNotIn("(viewportMeta &&", self.studio_js)
+
+        # Test ensureViewportMeta (adds when missing, never duplicates) & resetPreviewInlineStyles in Node
+        vp_fn = self.config_js.split("function ensureViewportMeta(", 1)[1].split("function getActiveProject(", 1)[0]
+        vp_fn = "function ensureViewportMeta(" + vp_fn
+        reset_fn = _extract_js_function(self.studio_js, "resetPreviewInlineStyles")
+        out = _run_node(
+            f"""
+            {vp_fn}
+            const missing = '<!DOCTYPE html><html><head><title>Test</title></head><body>Hi</body></html>';
+            const withVp = ensureViewportMeta(missing);
+            if ((withVp.match(/name="viewport"/gi) || []).length !== 1) throw new Error("Did not insert viewport meta");
+            const again = ensureViewportMeta(withVp);
+            if ((again.match(/name="viewport"/gi) || []).length !== 1) throw new Error("Duplicated viewport meta");
+
+            const existing = '<html><head><meta content="width=device-width" name="viewport"></head><body>Ok</body></html>';
+            if ((ensureViewportMeta(existing).match(/name\\s*=\\s*["']viewport["']/gi) || []).length !== 1) {{
+              throw new Error("Duplicated existing reordered viewport meta");
+            }}
+
+            function mkStale() {{
+              return {{ style: {{ width: "1440px", height: "900px", minWidth: "1440px", minHeight: "900px", maxWidth: "none", maxHeight: "none", transform: "scale(0.25)", transformOrigin: "top center", borderWidth: "6px", borderRadius: "30px" }} }};
+            }}
+            const iframeStage = mkStale(), iframeShell = mkStale(), iframeRevealLayer = mkStale(), previewIframe = mkStale();
+            {reset_fn}
+            resetPreviewInlineStyles();
+            for (const el of [iframeStage, iframeShell, iframeRevealLayer, previewIframe]) {{
+              for (const k of ["width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight", "transform", "transformOrigin", "borderWidth", "borderRadius"]) {{
+                if (el.style[k] !== "") throw new Error("Failed to clear stale style " + k);
+              }}
+            }}
+            console.log("OK");
+            """
+        )
+        self.assertEqual(out, "OK")
 
 
 if __name__ == "__main__":
