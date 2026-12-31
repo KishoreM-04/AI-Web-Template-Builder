@@ -5,6 +5,7 @@ Configured to run cleanly with zero database migrations required.
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -12,12 +13,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load environment variables from .env in project root
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-local-dev-change-me-webloom-template-builder",
-)
+DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("1", "true", "yes")
 
-DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
+_INSECURE_DEV_SECRET_KEY = "django-insecure-local-dev-change-me-webloom-template-builder"
+_env_secret_key = os.getenv("DJANGO_SECRET_KEY", "").strip()
+
+if not DEBUG:
+    if not _env_secret_key or _env_secret_key == _INSECURE_DEV_SECRET_KEY:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set to a strong, non-default secret value when DJANGO_DEBUG is False."
+        )
+    SECRET_KEY = _env_secret_key
+else:
+    SECRET_KEY = _env_secret_key or _INSECURE_DEV_SECRET_KEY
+
+# Per-IP rate limiting for /api/generate/ (in-memory sliding window)
+GENERATE_RATE_LIMIT_MAX = int(os.getenv("GENERATE_RATE_LIMIT_MAX", "15"))
+GENERATE_RATE_LIMIT_WINDOW = int(os.getenv("GENERATE_RATE_LIMIT_WINDOW", "60"))
+TRUST_PROXY_HEADERS = os.getenv("DJANGO_TRUST_PROXY_HEADERS", "False").lower() in ("1", "true", "yes")
 
 ALLOWED_HOSTS = [
     host.strip()

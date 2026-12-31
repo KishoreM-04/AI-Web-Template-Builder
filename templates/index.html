@@ -1533,6 +1533,26 @@
     </nav>
   </div>
 
+  <!-- Reset Project Confirmation Modal -->
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+    <div class="popover-theme pop-in w-full max-w-sm overflow-hidden rounded-3xl">
+      <div class="border-theme flex items-center justify-between border-b px-5 py-3.5">
+        <h3 id="reset-confirm-title" class="text-sm font-semibold text-theme-primary">Reset project?</h3>
+        <button id="btn-close-reset-modal" type="button" aria-label="Close" class="btn-ghost-theme rounded-lg p-1.5">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="space-y-2 px-5 py-4">
+        <p class="text-sm text-theme-primary">This will clear all generated pages and version history for <strong id="reset-confirm-project-name" class="font-semibold">this project</strong>.</p>
+        <p id="reset-confirm-detail" class="text-xs text-theme-muted">This action cannot be undone.</p>
+      </div>
+      <div class="border-theme flex items-center justify-end gap-2 border-t px-5 py-3">
+        <button id="btn-cancel-reset" type="button" class="btn-secondary-theme whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="whitespace-nowrap rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700">Reset project</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Quick Replace Image Modal (opens when clicking an image in preview) -->
   <div id="quick-replace-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Replace image">
     <div class="popover-theme pop-in flex max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-3xl">
@@ -1764,6 +1784,12 @@
       const sidebarHeading = document.getElementById("sidebar-heading");
       const sidebarSubheading = document.getElementById("sidebar-subheading");
       const btnClearHistory = document.getElementById("btn-clear-history");
+      const resetConfirmModal = document.getElementById("reset-confirm-modal");
+      const resetConfirmProjectName = document.getElementById("reset-confirm-project-name");
+      const resetConfirmDetail = document.getElementById("reset-confirm-detail");
+      const btnCloseResetModal = document.getElementById("btn-close-reset-modal");
+      const btnCancelReset = document.getElementById("btn-cancel-reset");
+      const btnConfirmReset = document.getElementById("btn-confirm-reset");
       const starterView = document.getElementById("starter-view");
       const historyList = document.getElementById("history-list");
       const thinkingBubble = document.getElementById("thinking-bubble");
@@ -3143,19 +3169,77 @@
     if (mode === "off") { isDrawing = false; rawPoints = []; }
   }
 
-  /* ---- Direct inline text editing (sandboxed, zero AI call) ---- */
+  /* ---- Direct inline text editing (sandboxed, zero AI call, preserves child tags & icons) ---- */
   var TEXT_EDIT_TAGS = { H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, P:1, A:1, BUTTON:1, SPAN:1, LI:1, LABEL:1, BLOCKQUOTE:1, FIGCAPTION:1, TD:1, TH:1, DT:1, DD:1, STRONG:1, EM:1, SMALL:1, B:1, I:1 };
-  var activeTextEl = null;
-  var activeTextOriginal = "";
-  var activeTextIndex = -1;
+  var activeTextEl = null;          // Host editable element (e.g. H1, BUTTON, P)
+  var activeTextEditNode = null;    // Actual contenteditable node (temp span wrapper OR activeTextEl)
+  var activeTextWrapper = null;     // Temporary inline span wrapping a single text node when host has child tags
+  var activeTextOriginal = "";      // Normalized textContent of host element before edit
+  var activeTextNodeOrigRaw = "";   // Raw nodeValue of the edited text node before edit
+  var activeTextNodeIndex = -1;     // Index inside collectEditableTextNodes(host)
+  var activeTextIndex = -1;         // Index of host element among same-tag elements
+
+  function normText(s) {
+    return String(s || "").replace(/\\u00a0/g, " ").replace(/\\s+/g, " ").trim();
+  }
+
+  function collectEditableTextNodes(root) {
+    var out = [];
+    if (!root || !document.createTreeWalker) return out;
+    var walker = document.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, {
+      acceptNode: function (node) {
+        var parent = node.parentElement;
+        if (!parent || isUiNode(parent)) return 2 /* REJECT */;
+        var pt = parent.tagName ? parent.tagName.toUpperCase() : "";
+        if (pt === "SCRIPT" || pt === "STYLE" || pt === "NOSCRIPT" || pt === "SVG") return 2;
+        if (parent.closest && parent.closest("svg")) return 2;
+        return normText(node.nodeValue).length > 0 ? 1 /* ACCEPT */ : 3 /* SKIP */;
+      }
+    });
+    var cur;
+    while ((cur = walker.nextNode())) out.push(cur);
+    return out;
+  }
+
+  function preserveBoundarySpace(origRaw, nextRaw) {
+    var lead = /^\\s+/.exec(origRaw);
+    var trail = /\\s+$/.exec(origRaw);
+    var out = String(nextRaw || "").replace(/\\u00a0/g, " ");
+    if (lead && !/^\\s/.test(out) && out.length > 0) out = lead[0] + out;
+    if (trail && !/\\s$/.test(out) && out.length > 0) out = out + trail[0];
+    return out;
+  }
+
+  function findTextNodeFromClick(host, clientX, clientY, target) {
+    var nodes = collectEditableTextNodes(host);
+    if (!nodes.length) return null;
+    if (nodes.length === 1) return nodes[0];
+
+    var rangeNode = null;
+    if (document.caretRangeFromPoint) {
+      var rng = document.caretRangeFromPoint(clientX, clientY);
+      if (rng && rng.startContainer && rng.startContainer.nodeType === 3) rangeNode = rng.startContainer;
+    } else if (document.caretPositionFromPoint) {
+      var pos = document.caretPositionFromPoint(clientX, clientY);
+      if (pos && pos.offsetNode && pos.offsetNode.nodeType === 3) rangeNode = pos.offsetNode;
+    }
+    if (rangeNode && nodes.indexOf(rangeNode) !== -1) return rangeNode;
+
+    // Fallback: pick first editable text node inside the clicked descendant
+    if (target && target !== host && host.contains(target)) {
+      var inside = collectEditableTextNodes(target);
+      if (inside.length) return inside[0];
+    }
+    return nodes[0];
+  }
 
   function findEditableTextEl(el) {
     var cur = el;
     while (cur && cur !== document.body && cur !== document.documentElement) {
       if (isUiNode(cur)) return null;
       if (TEXT_EDIT_TAGS[cur.tagName]) {
-        var hasText = (cur.textContent || "").trim().length > 0;
-        if (hasText && cur.children.length <= 2) return cur;
+        var hasText = collectEditableTextNodes(cur).length > 0;
+        if (hasText && cur.children.length <= 4) return cur;
         if (hasText && !cur.querySelector("section,div,article,ul,ol,table")) return cur;
       }
       cur = cur.parentElement;
@@ -3171,18 +3255,45 @@
   function finishInlineTextEdit(save) {
     if (!activeTextEl) return;
     var el = activeTextEl;
-    var orig = activeTextOriginal;
+    var editNode = activeTextEditNode || el;
+    var wrapper = activeTextWrapper;
+    var origHostText = activeTextOriginal;
+    var origNodeRaw = activeTextNodeOrigRaw;
+    var nodeIdx = activeTextNodeIndex;
     var idx = activeTextIndex;
-    var next = (el.innerText !== undefined ? el.innerText : el.textContent || "").replace(/\\u00a0/g, " ").trim();
-    el.removeAttribute("contenteditable");
-    el.removeAttribute("data-wb-editing");
-    el.style.outline = "";
-    el.style.outlineOffset = "";
-    el.style.borderRadius = "";
+
+    var editedRaw = String(editNode.textContent || "").replace(/\\u00a0/g, " ");
+    var shouldSave = Boolean(save && normText(editedRaw).length > 0 && normText(editedRaw) !== normText(origNodeRaw));
+    var finalNodeRaw = shouldSave ? preserveBoundarySpace(origNodeRaw, editedRaw) : origNodeRaw;
+
+    if (wrapper && wrapper.parentNode) {
+      var replacement = document.createTextNode(finalNodeRaw);
+      wrapper.parentNode.replaceChild(replacement, wrapper);
+    } else {
+      el.removeAttribute("contenteditable");
+      el.removeAttribute("data-wb-editing");
+      el.style.outline = "";
+      el.style.outlineOffset = "";
+      el.style.borderRadius = "";
+      var curNodes = collectEditableTextNodes(el);
+      if (curNodes[nodeIdx]) {
+        curNodes[nodeIdx].nodeValue = finalNodeRaw;
+      } else if (!shouldSave && el.children.length === 0) {
+        el.textContent = origNodeRaw;
+      }
+    }
+
+    var newHostText = normText(el.textContent);
+
     activeTextEl = null;
+    activeTextEditNode = null;
+    activeTextWrapper = null;
     activeTextOriginal = "";
+    activeTextNodeOrigRaw = "";
+    activeTextNodeIndex = -1;
     activeTextIndex = -1;
-    if (save && next !== orig && next.length > 0) {
+
+    if (shouldSave) {
       window.parent.postMessage({
         source: "webloom-inspector",
         type: "text-edited",
@@ -3190,17 +3301,22 @@
           tag: el.tagName.toLowerCase(),
           tag_index: idx,
           selector: buildSelector(el),
-          original_text: orig,
-          new_text: next
+          original_text: origHostText,
+          new_text: newHostText,
+          node_edits: [
+            {
+              node_index: nodeIdx,
+              original_node_text: origNodeRaw,
+              new_node_text: finalNodeRaw
+            }
+          ]
         }
       }, "*");
-    } else if (!save) {
-      el.textContent = orig;
     }
   }
 
   document.addEventListener("blur", function (e) {
-    if (activeTextEl && e.target === activeTextEl) {
+    if (activeTextEditNode && e.target === activeTextEditNode) {
       finishInlineTextEdit(true);
     }
   }, true);
@@ -3229,22 +3345,50 @@
   // Intercept clicks for Text, Pick, and Interact relative navigation
   document.addEventListener("click", function (e) {
     if (mode === "text") {
-      if (activeTextEl && (e.target === activeTextEl || activeTextEl.contains(e.target))) return;
+      if (activeTextEditNode && (e.target === activeTextEditNode || activeTextEditNode.contains(e.target))) return;
       if (activeTextEl) finishInlineTextEdit(true);
       var tEl = findEditableTextEl(e.target);
       if (!tEl) return;
+      var textNodes = collectEditableTextNodes(tEl);
+      if (!textNodes.length) return;
+      var chosenNode = findTextNodeFromClick(tEl, e.clientX, e.clientY, e.target);
+      var chosenIdx = textNodes.indexOf(chosenNode);
+      if (chosenIdx < 0) return;
+
       e.preventDefault(); e.stopPropagation();
       hoverBox.style.display = "none"; tagEl.style.display = "none";
       activeTextEl = tEl;
-      activeTextOriginal = (tEl.innerText !== undefined ? tEl.innerText : tEl.textContent || "").replace(/\\u00a0/g, " ").trim();
+      activeTextOriginal = normText(tEl.textContent);
+      activeTextNodeOrigRaw = chosenNode.nodeValue || "";
+      activeTextNodeIndex = chosenIdx;
       activeTextIndex = getTagIndex(tEl);
-      tEl.setAttribute("contenteditable", "plaintext-only");
-      if (tEl.getAttribute("contenteditable") !== "plaintext-only") tEl.setAttribute("contenteditable", "true");
-      tEl.setAttribute("data-wb-editing", "true");
-      tEl.style.outline = "2px solid " + accent;
-      tEl.style.outlineOffset = "3px";
-      tEl.style.borderRadius = "4px";
-      tEl.focus();
+
+      if (tEl.children.length > 0 && chosenNode.parentNode) {
+        // Wrap ONLY the clicked text node so child elements/icons (<svg>, <span>, etc.) cannot be deleted
+        var span = document.createElement("span");
+        span.setAttribute("data-wb-text-edit", "true");
+        span.setAttribute("data-wb-editing", "true");
+        span.setAttribute("contenteditable", "plaintext-only");
+        if (span.getAttribute("contenteditable") !== "plaintext-only") span.setAttribute("contenteditable", "true");
+        span.style.outline = "2px solid " + accent;
+        span.style.outlineOffset = "2px";
+        span.style.borderRadius = "3px";
+        span.textContent = chosenNode.nodeValue || "";
+        chosenNode.parentNode.replaceChild(span, chosenNode);
+        activeTextWrapper = span;
+        activeTextEditNode = span;
+        span.focus();
+      } else {
+        activeTextWrapper = null;
+        activeTextEditNode = tEl;
+        tEl.setAttribute("contenteditable", "plaintext-only");
+        if (tEl.getAttribute("contenteditable") !== "plaintext-only") tEl.setAttribute("contenteditable", "true");
+        tEl.setAttribute("data-wb-editing", "true");
+        tEl.style.outline = "2px solid " + accent;
+        tEl.style.outlineOffset = "3px";
+        tEl.style.borderRadius = "4px";
+        tEl.focus();
+      }
       return;
     }
     if (mode === "element") {
@@ -3868,10 +4012,44 @@
 
       function stripAnyWeBloomArtifacts(doc) {
         doc.querySelectorAll('[data-webloom-ui="true"], #webloom-inspector-style, #webloom-inspector-script').forEach((n) => n.remove());
+        doc.querySelectorAll("[data-wb-text-edit]").forEach((span) => {
+          if (span.parentNode) span.parentNode.replaceChild(doc.createTextNode(span.textContent || ""), span);
+        });
         doc.querySelectorAll('[data-wb-editing], [contenteditable="plaintext-only"]').forEach((n) => {
           n.removeAttribute("data-wb-editing");
           n.removeAttribute("contenteditable");
         });
+      }
+
+      function normalizeTextContent(str) {
+        return String(str || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function collectEditableTextNodesInDoc(doc, root) {
+        const out = [];
+        if (!root || !doc || !doc.createTreeWalker) return out;
+        const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            const pt = (parent.tagName || "").toUpperCase();
+            if (pt === "SCRIPT" || pt === "STYLE" || pt === "NOSCRIPT" || pt === "SVG") return NodeFilter.FILTER_REJECT;
+            if (parent.closest && parent.closest("svg")) return NodeFilter.FILTER_REJECT;
+            return normalizeTextContent(node.nodeValue).length > 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+          },
+        });
+        let cur;
+        while ((cur = walker.nextNode())) out.push(cur);
+        return out;
+      }
+
+      function applyPreserveBoundarySpace(origRaw, nextRaw) {
+        const lead = /^\s+/.exec(origRaw || "");
+        const trail = /\s+$/.exec(origRaw || "");
+        let out = String(nextRaw || "").replace(/\u00a0/g, " ");
+        if (lead && !/^\s/.test(out) && out.length > 0) out = lead[0] + out;
+        if (trail && !/\s$/.test(out) && out.length > 0) out = out + trail[0];
+        return out;
       }
 
       function applyDirectTextEdit(payload) {
@@ -3882,24 +4060,65 @@
         const parser = new DOMParser();
         const doc = parser.parseFromString(rawHtml, "text/html");
         const candidates = Array.from(doc.querySelectorAll(payload.tag || "*"));
+        const origNorm = normalizeTextContent(payload.original_text || "");
         let targetEl = null;
 
         if (typeof payload.tag_index === "number" && candidates[payload.tag_index]) {
           const cand = candidates[payload.tag_index];
-          const candText = (cand.textContent || "").replace(/\s+/g, " ").trim();
-          const origNorm = (payload.original_text || "").replace(/\s+/g, " ").trim();
+          const candText = normalizeTextContent(cand.textContent);
           if (!origNorm || candText === origNorm) targetEl = cand;
         }
-        if (!targetEl && payload.original_text) {
-          const origNorm = payload.original_text.replace(/\s+/g, " ").trim();
-          targetEl = candidates.find((el) => (el.textContent || "").replace(/\s+/g, " ").trim() === origNorm) || null;
+        if (!targetEl && origNorm) {
+          targetEl = candidates.find((el) => normalizeTextContent(el.textContent) === origNorm) || null;
         }
         if (!targetEl) {
           showToast("Couldn't match text", "Try editing that text in Inspect & Code instead.", null, null, "danger");
           return;
         }
 
-        targetEl.textContent = payload.new_text;
+        let appliedCount = 0;
+        let origSummary = origNorm;
+        let newSummary = normalizeTextContent(payload.new_text || "");
+        const nodeEdits = Array.isArray(payload.node_edits) ? payload.node_edits : [];
+
+        if (nodeEdits.length > 0) {
+          const textNodes = collectEditableTextNodesInDoc(doc, targetEl);
+          for (const edit of nodeEdits) {
+            const origNodeNorm = normalizeTextContent(edit.original_node_text || "");
+            let node = null;
+            if (typeof edit.node_index === "number" && textNodes[edit.node_index]) {
+              const candNode = textNodes[edit.node_index];
+              if (!origNodeNorm || normalizeTextContent(candNode.nodeValue) === origNodeNorm) node = candNode;
+            }
+            if (!node && origNodeNorm) {
+              node = textNodes.find((n) => normalizeTextContent(n.nodeValue) === origNodeNorm) || null;
+            }
+            if (!node) continue;
+            const prevRaw = node.nodeValue || "";
+            const nextVal = applyPreserveBoundarySpace(prevRaw, edit.new_node_text);
+            node.nodeValue = nextVal;
+            origSummary = normalizeTextContent(prevRaw);
+            newSummary = normalizeTextContent(nextVal);
+            appliedCount += 1;
+          }
+          if (appliedCount === 0) {
+            showToast("Couldn't match text node", "Child elements were kept safe. Edit this part in Inspect & Code instead.", null, null, "danger");
+            return;
+          }
+        } else if (targetEl.children.length === 0) {
+          const textNodes = collectEditableTextNodesInDoc(doc, targetEl);
+          if (textNodes.length === 1) {
+            const prevRaw = textNodes[0].nodeValue || "";
+            textNodes[0].nodeValue = applyPreserveBoundarySpace(prevRaw, payload.new_text);
+          } else {
+            targetEl.textContent = payload.new_text;
+          }
+          appliedCount = 1;
+        } else {
+          showToast("Couldn't safely edit text", "This element contains child tags or icons. Please click directly on the text to edit it.", null, null, "danger");
+          return;
+        }
+
         stripAnyWeBloomArtifacts(doc);
         const updatedHtml = serializeDocWithDoctype(doc);
         p.files[p.activeFile] = updatedHtml;
@@ -3908,7 +4127,9 @@
           id: uid("ver"),
           kind: "text-edit",
           targetLabel: `<${payload.tag}>`,
-          prompt: `Changed text: "${String(payload.new_text).slice(0, 64)}"`,
+          originalText: origSummary.slice(0, 140),
+          newText: newSummary.slice(0, 140),
+          prompt: `Changed text: "${String(newSummary || payload.new_text).slice(0, 64)}"`,
           updatedFiles: [p.activeFile],
           files: JSON.parse(JSON.stringify(p.files)),
           activeFile: p.activeFile,
@@ -4400,7 +4621,9 @@
         const low = text.toLowerCase();
         const hasOpen = low.includes("<html") || low.includes("<body");
         const hasClose = low.includes("</html>") || low.includes("</body>");
-        const hasStray = low.includes("===file:") || low.includes("===end_file");
+        if (low.includes("<html") && !low.includes("</html>")) return false;
+        if (low.includes("<body") && !low.includes("</body>")) return false;
+        const hasStray = /===\s*(?:file:|end_file)/i.test(low);
         return hasOpen && hasClose && !hasStray;
       }
 
@@ -4587,13 +4810,98 @@
         }
       }
 
+      function cloneAttachmentMeta(list) {
+        if (!Array.isArray(list)) return [];
+        const seen = new Set();
+        const out = [];
+        for (const a of list) {
+          if (!a || !a.path) continue;
+          const key = String(a.path).trim();
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          out.push({
+            path: key,
+            role: a.role === "logo" ? "logo" : "photo",
+            name: String(a.name || key.split("/").pop() || "").slice(0, 80),
+            width: Number(a.width) || 0,
+            height: Number(a.height) || 0,
+          });
+        }
+        return out;
+      }
+
+      function buildRegenerateRequest(proj) {
+        if (!proj) return { prompt: "", attachedImages: [] };
+        const hist = Array.isArray(proj.history) ? proj.history : [];
+        let endIdx = hist.findIndex((h) => h.id === proj.activeHistoryId);
+        if (endIdx < 0) endIdx = hist.length - 1;
+
+        let baseIdx = -1;
+        for (let i = endIdx; i >= 0; i--) {
+          if (hist[i].kind === "generate" || hist[i].kind === "regen") {
+            baseIdx = i;
+            break;
+          }
+        }
+
+        const baseEntry = baseIdx >= 0 ? hist[baseIdx] : null;
+        const basePrompt = (baseEntry && baseEntry.prompt) || composerInput.value.trim();
+        const followUps = [];
+        const attachments = [];
+
+        if (baseEntry && Array.isArray(baseEntry.attachedImages)) {
+          attachments.push(...baseEntry.attachedImages);
+        }
+
+        const projAssets = projectImages[proj.id] || [];
+        const startIdx = baseIdx >= 0 ? baseIdx + 1 : 0;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const h = hist[i];
+          if (!h) continue;
+          if (Array.isArray(h.attachedImages) && h.attachedImages.length > 0) {
+            attachments.push(...h.attachedImages);
+          }
+          if (h.kind === "edit" && h.prompt) {
+            followUps.push(h.prompt.trim());
+          } else if (h.kind === "targeted" && h.prompt) {
+            const label = h.targetLabel ? `[${h.targetLabel}] ` : "";
+            followUps.push(`${label}${h.prompt.trim()}`);
+          } else if (h.kind === "text-edit") {
+            if (h.originalText && h.newText && h.originalText !== h.newText) {
+              followUps.push(`Change text "${h.originalText}" to "${h.newText}"`);
+            } else if (h.prompt) {
+              followUps.push(h.prompt.trim());
+            }
+          } else if (h.kind === "image" && h.targetLabel) {
+            const match = projAssets.find((a) => a.path === h.targetLabel);
+            if (match) {
+              attachments.push({ path: match.path, role: match.role || "photo", name: match.name, width: match.width, height: match.height });
+            }
+            followUps.push(`Use uploaded image ${h.targetLabel}`);
+          }
+        }
+
+        if (promptAttachments.length > 0) {
+          attachments.push(...promptAttachments);
+        }
+
+        const combinedPrompt = followUps.length > 0
+          ? `${basePrompt}\n\nAlso apply these follow-up changes in order:\n${followUps.map((f, idx) => `${idx + 1}. ${f}`).join("\n")}`
+          : basePrompt;
+
+        return {
+          prompt: combinedPrompt,
+          attachedImages: cloneAttachmentMeta(attachments),
+        };
+      }
+
       /* ========= Background API Runner + Real Progress + Timeout + Queue ========= */
       function enqueueOrRunTask({ prompt, mode, uiKind, target, clearInputs, projectId, attachedImages }) {
         const p = projectId ? projects.find((x) => x.id === projectId) : getActiveProject();
         if (!p) return;
         const outgoingAttachments = Array.isArray(attachedImages)
-          ? attachedImages
-          : (clearInputs !== false ? promptAttachments.map((a) => ({ path: a.path, role: a.role, name: a.name, width: a.width, height: a.height })) : []);
+          ? cloneAttachmentMeta(attachedImages)
+          : (clearInputs !== false ? cloneAttachmentMeta(promptAttachments) : []);
 
         let cleanPrompt = (prompt || "").trim();
         if (!cleanPrompt && outgoingAttachments.length > 0) {
@@ -4669,6 +4977,7 @@
           mode: effectiveMode,
           uiKind: effectiveKind,
           target: effectiveTarget,
+          attachedImages: cloneAttachmentMeta(task.attachedImages),
         };
 
         // Timeout guard (95 seconds)
@@ -4808,6 +5117,7 @@
             kind: effectiveKind,
             targetLabel: effectiveTarget ? (effectiveTarget.label || "") : "",
             prompt: task.prompt,
+            attachedImages: cloneAttachmentMeta(task.attachedImages),
             updatedFiles: data.updated_files || sortedFileKeys(newFilesMap),
             files: JSON.parse(JSON.stringify(newFilesMap)),
             activeFile: nextActive,
@@ -5006,7 +5316,13 @@
         renderProjectsRail();
       });
       btnRetryRequest.addEventListener("click", () => {
-        if (errorRetryTask) enqueueOrRunTask({ ...errorRetryTask, clearInputs: true });
+        if (errorRetryTask) {
+          enqueueOrRunTask({
+            ...errorRetryTask,
+            attachedImages: cloneAttachmentMeta(errorRetryTask.attachedImages),
+            clearInputs: true,
+          });
+        }
       });
       btnDismissStorageWarn.addEventListener("click", () => {
         storageWarning.classList.add("hidden");
@@ -5213,9 +5529,13 @@
       btnFloatApply.addEventListener("click", () => requestTemplate({ prompt: floatEditInput.value, mode: "edit", uiKind: "targeted", target: selectedTarget }));
       btnRegenerate.addEventListener("click", () => {
         const p = getActiveProject(); if (!p) return;
-        const firstGen = (p.history || []).find((h) => h.kind === "generate");
-        const base = (firstGen && firstGen.prompt) || composerInput.value.trim();
-        requestTemplate({ prompt: base, mode: "generate", uiKind: "regen" });
+        const regenReq = buildRegenerateRequest(p);
+        requestTemplate({
+          prompt: regenReq.prompt,
+          mode: "generate",
+          uiKind: "regen",
+          attachedImages: regenReq.attachedImages,
+        });
       });
 
       composerInput.addEventListener("input", () => { autoResizeComposer(); if (selectedTarget) floatEditInput.value = composerInput.value; });
@@ -5248,16 +5568,42 @@
         renderActiveProject(true);
       });
 
-      btnClearHistory.addEventListener("click", () => {
-        const p = getActiveProject(); if (!p) return;
+      function openResetConfirmModal() {
+        const p = getActiveProject();
+        if (!p) return;
+        const pageCount = sortedFileKeys(p.files).length;
+        const verCount = (p.history || []).length;
+        resetConfirmProjectName.textContent = p.name || "this project";
+        resetConfirmDetail.textContent = `This will remove ${pageCount} page(s) and ${verCount} version(s). This cannot be undone.`;
+        resetConfirmModal.classList.remove("hidden");
+        resetConfirmModal.classList.add("flex");
+        btnCancelReset.focus();
+      }
+      function closeResetConfirmModal() {
+        resetConfirmModal.classList.add("hidden");
+        resetConfirmModal.classList.remove("flex");
+      }
+      function performProjectReset() {
+        const p = getActiveProject();
+        closeResetConfirmModal();
+        if (!p) return;
         p.files = {}; p.activeFile = "index.html"; p.openTabs = []; p.history = []; p.activeHistoryId = null; p.updatedAt = new Date().toISOString();
         saveProjects(); clearSelection(false); renderActiveProject(false);
+        showToast("Project reset", `${p.name} has been cleared`, null, null, "info");
+      }
+
+      btnClearHistory.addEventListener("click", openResetConfirmModal);
+      btnCloseResetModal.addEventListener("click", closeResetConfirmModal);
+      btnCancelReset.addEventListener("click", closeResetConfirmModal);
+      btnConfirmReset.addEventListener("click", performProjectReset);
+      resetConfirmModal.addEventListener("click", (e) => {
+        if (e.target === resetConfirmModal) closeResetConfirmModal();
       });
 
       // Also hide explorer drawer cleanly on Escape
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          closeThemePopover(); closeDevicePopover(); closeImagesModal(); closeQuickReplaceModal(); newFileForm.classList.add("hidden");
+          closeThemePopover(); closeDevicePopover(); closeImagesModal(); closeQuickReplaceModal(); closeResetConfirmModal(); newFileForm.classList.add("hidden");
           setExplorerDrawerOpen(false);
           if (!firstTimeTip.classList.contains("hidden")) dismissTip();
           else if (renamingProjectId) { renamingProjectId = null; renderProjectsRail(); }
