@@ -41,64 +41,67 @@
 
   <div class="app-shell flex flex-col">
     <!-- Top Studio Header -->
-    <header class="surface z-40 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-2.5 sm:h-14 sm:gap-3 sm:px-4">
-      <div class="flex min-w-0 items-center gap-2">
-        <!-- Desktop Toggle Unified Sidebar -->
+    <header class="surface z-40 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-3 sm:h-[60px] sm:gap-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <!-- Left: Sidebar Toggle + Brand + Project Breadcrumb -->
+      <div class="flex min-w-0 items-center gap-2 sm:gap-2.5">
         <button
           id="btn-toggle-projects"
           type="button"
           title="Toggle sidebar"
-          class="btn-ghost-theme hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg transition lg:inline-flex"
+          aria-label="Toggle sidebar"
+          class="btn-ghost-theme hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl transition lg:inline-flex"
         >
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
             <line x1="9" y1="3" x2="9" y2="21"></line>
           </svg>
         </button>
 
         <div
-          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white shadow-sm"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-sm"
           style="background: linear-gradient(135deg, var(--ai-grad-1) 0%, var(--ai-grad-2) 100%);"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="4"></rect>
             <path d="M3 9h18"></path>
             <path d="M9 9v12"></path>
           </svg>
         </div>
 
-        <div class="flex min-w-0 items-center gap-1.5">
-          <span class="hidden text-sm font-semibold tracking-tight text-theme-primary sm:inline">Webloom</span>
-          <span class="hidden text-theme-muted sm:inline">/</span>
-          <button
-            id="btn-project-breadcrumb"
-            type="button"
-            title="Click to switch or rename project"
-            class="btn-ghost-theme max-w-[140px] truncate rounded-md px-1.5 py-0.5 text-[13px] font-semibold text-theme-primary transition sm:max-w-[220px] sm:font-medium"
-          >
-            Untitled Project
-          </button>
-          <span class="surface-2 hidden rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium text-theme-muted xl:inline-flex">
-            {{ model_name }}
+        <span class="hidden shrink-0 text-[15px] font-bold tracking-tight text-theme-primary sm:inline">Webloom</span>
+        <span class="hidden h-5 w-px shrink-0 bg-[var(--border-strong)] sm:inline-block" aria-hidden="true"></span>
+
+        <button
+          id="btn-project-breadcrumb"
+          type="button"
+          title="Click to switch or rename project"
+          class="btn-ghost-theme inline-flex h-9 max-w-[150px] items-center gap-1.5 rounded-xl px-2 text-[13.5px] font-semibold text-theme-primary transition sm:max-w-[240px] sm:px-2.5"
+        >
+          <span class="truncate">Untitled Project</span>
+          <svg class="h-3.5 w-3.5 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <span class="surface-2 border-theme hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium text-theme-secondary xl:inline-flex" title="Active AI model">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          <span>{{ model_name }}</span>
+        </span>
+        {% if not has_api_key %}
+          <span class="alert-warn hidden shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold lg:inline-flex">
+            Add API key
           </span>
-          {% if not has_api_key %}
-            <span class="alert-warn hidden items-center rounded-full px-2 py-0.5 text-[10px] font-medium lg:inline-flex">
-              Add API key
-            </span>
-          {% endif %}
-        </div>
+        {% endif %}
       </div>
 
-      <!-- Desktop Center View Switcher (mobile uses bottom tab bar) -->
-      <div class="surface-2 hidden shrink-0 rounded-xl border p-0.5 lg:inline-flex" role="tablist" aria-label="Workspace view">
+      <!-- Center: Desktop View Switcher (mobile uses bottom tab bar) -->
+      <div class="surface-2 border-theme hidden shrink-0 items-center gap-0.5 justify-self-center rounded-xl border p-1 lg:inline-flex" role="tablist" aria-label="Workspace view">
         <button
           id="tab-preview"
           type="button"
           role="tab"
           aria-selected="true"
-          class="pill-active inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium transition"
+          class="pill-active inline-flex h-8 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
@@ -109,9 +112,9 @@
           type="button"
           role="tab"
           aria-selected="false"
-          class="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-theme-secondary transition hover:text-theme-primary"
+          class="inline-flex h-8 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium text-theme-secondary transition hover:text-theme-primary"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="16 18 22 12 16 6"></polyline>
             <polyline points="8 6 2 12 8 18"></polyline>
           </svg>
@@ -119,8 +122,8 @@
         </button>
       </div>
 
-      <!-- Right Controls -->
-      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <!-- Right: Theme, Copy & Export Actions -->
+      <div class="flex shrink-0 items-center justify-self-end gap-2">
         <div class="relative" id="theme-picker-root">
           <button
             id="btn-theme-menu"
@@ -128,9 +131,10 @@
             aria-haspopup="menu"
             aria-expanded="false"
             title="Switch theme"
-            class="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition"
+            aria-label="Switch theme"
+            class="btn-outline-theme inline-flex h-9 items-center gap-2 rounded-xl px-3 text-[13px] font-medium transition"
           >
-            <span id="theme-active-swatch" class="h-3.5 w-3.5 rounded-full ring-1 ring-black/15" style="background: linear-gradient(135deg, #ffffff 50%, #4f46e5 50%);"></span>
+            <span id="theme-active-swatch" class="h-4 w-4 rounded-full ring-1 ring-black/15" style="background: linear-gradient(135deg, #ffffff 50%, #4f46e5 50%);"></span>
             <span id="theme-active-label" class="hidden md:inline">Light</span>
           </button>
           <div id="theme-popover" role="menu" class="popover-theme pop-in absolute right-0 top-[calc(100%+8px)] z-50 hidden w-56 rounded-2xl p-1.5">
@@ -144,24 +148,26 @@
           type="button"
           disabled
           title="Copy current page HTML"
-          class="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45"
+          aria-label="Copy current page HTML"
+          class="btn-outline-theme inline-flex h-9 items-center gap-2 rounded-xl px-3 text-[13px] font-medium transition disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span id="copy-label" class="hidden sm:inline">Copy</span>
         </button>
 
-        <div id="export-picker-root" class="relative flex items-center">
+        <div id="export-picker-root" class="relative inline-flex items-center">
           <button
             id="btn-download"
             type="button"
             disabled
             title="Export project (.html or .zip)"
-            class="btn-primary-theme inline-flex items-center gap-1.5 rounded-l-xl px-3 py-1.5 text-xs font-medium shadow-sm transition disabled:cursor-not-allowed disabled:opacity-45"
+            aria-label="Export project"
+            class="btn-primary-theme inline-flex h-9 items-center gap-2 rounded-l-xl px-3.5 text-[13px] font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -176,9 +182,9 @@
             aria-expanded="false"
             aria-label="More export options"
             title="More export options (offline standalone CSS)"
-            class="btn-primary-theme inline-flex items-center justify-center rounded-r-xl border-l border-white/25 px-1.5 py-1.5 text-xs shadow-sm transition disabled:cursor-not-allowed disabled:opacity-45"
+            class="btn-primary-theme inline-flex h-9 w-8 items-center justify-center rounded-r-xl border-l border-white/25 text-xs shadow-sm transition disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           <div id="export-popover" role="menu" class="popover-theme pop-in absolute right-0 top-[calc(100%+8px)] z-40 hidden w-64 rounded-2xl p-1.5">
             <button id="btn-export-default" type="button" role="menuitem" class="btn-ghost-theme flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition">
@@ -247,13 +253,13 @@
               id="btn-projects-pill"
               type="button"
               title="Browse all projects"
-              class="btn-outline-theme inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium transition"
+              class="btn-outline-theme inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-medium transition"
             >
-              <svg class="h-3.5 w-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="h-4 w-4 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               </svg>
               <span id="projects-pill-label">Projects</span>
-              <span id="projects-count-badge" class="surface-3 rounded-full px-1.5 py-0.2 font-mono text-[9.5px] font-semibold text-theme-secondary">1</span>
+              <span id="projects-count-badge" class="surface-3 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold text-theme-secondary">1</span>
             </button>
             <button
               id="btn-new-project"
@@ -527,9 +533,9 @@
                     type="button"
                     title="Attach logo or photo (PNG, JPG, WebP)"
                     aria-label="Attach image to prompt"
-                    class="btn-ghost-theme inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition hover:text-theme-primary"
+                    class="btn-ghost-theme inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition hover:text-theme-primary"
                   >
-                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                       <circle cx="9" cy="9" r="2"></circle>
                       <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
@@ -540,20 +546,20 @@
                     id="btn-regenerate"
                     type="button"
                     title="Regenerate from the initial prompt"
-                    class="btn-ghost-theme hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-45"
+                    class="btn-ghost-theme hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
                     <span>Regenerate</span>
                   </button>
                   <button
                     id="btn-clear-history"
                     type="button"
                     title="Reset this project"
-                    class="btn-ghost-theme hidden shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition"
+                    class="btn-ghost-theme hidden h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition"
                   >
                     Reset
                   </button>
-                  <span id="composer-hint" class="composer-hint-text hidden truncate text-[10.5px] text-theme-muted sm:inline">⏎ Send</span>
+                  <span id="composer-hint" class="composer-hint-text hidden truncate text-[11px] text-theme-muted sm:inline">⏎ Send</span>
                 </div>
 
                 <div class="flex shrink-0 items-center gap-1.5">
@@ -561,20 +567,20 @@
                     id="btn-stop-task"
                     type="button"
                     title="Cancel current generation"
-                    class="hidden h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-rose-500/35 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/20"
+                    class="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 text-[13px] font-semibold text-rose-500 transition hover:bg-rose-500/20"
                   >
-                    <svg class="h-3 w-3 shrink-0 fill-current" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2"></rect></svg>
+                    <svg class="h-3.5 w-3.5 shrink-0 fill-current" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2"></rect></svg>
                     <span>Cancel</span>
                   </button>
 
                   <button
                     id="btn-send"
                     type="button"
-                    class="btn-accent inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-55"
+                    class="btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-55"
                   >
-                    <svg id="send-spinner" class="hidden h-3.5 w-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"></path></svg>
+                    <svg id="send-spinner" class="hidden h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"></path></svg>
                     <span id="send-label">Create</span>
-                    <svg id="send-arrow" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                    <svg id="send-arrow" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
                   </button>
                 </div>
               </div>
@@ -604,31 +610,31 @@
           </div>
 
           <!-- Preview Toolbar -->
-          <div id="studio-toolbar" class="surface border-theme relative z-20 flex min-h-[44px] shrink-0 items-center justify-between gap-2 overflow-visible border-b px-2 py-1.5 sm:px-4 lg:h-11 lg:flex-nowrap lg:py-0">
-            <div class="flex min-w-0 shrink-0 items-center gap-1.5">
-              <div class="surface-2 hidden items-center rounded-lg border p-0.5 sm:inline-flex" role="group" aria-label="Device category">
-                <button type="button" data-cat="fluid" title="Fluid Full Width" aria-label="Fluid Full Width" class="cat-btn pill-active rounded-md p-1.5 transition">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+          <div id="studio-toolbar" class="surface border-theme relative z-20 flex min-h-[48px] shrink-0 items-center justify-between gap-2 overflow-visible border-b px-2 py-1.5 sm:px-4 lg:h-[52px] lg:flex-nowrap lg:py-0">
+            <div class="flex min-w-0 shrink-0 items-center gap-2">
+              <div class="surface-2 hidden items-center rounded-xl border p-0.5 sm:inline-flex" role="group" aria-label="Device category">
+                <button type="button" data-cat="fluid" title="Fluid Full Width" aria-label="Fluid Full Width" class="cat-btn pill-active rounded-lg p-2 transition">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
                 </button>
-                <button type="button" data-cat="desktop" title="Desktop sizes" aria-label="Desktop sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                <button type="button" data-cat="desktop" title="Desktop sizes" aria-label="Desktop sizes" class="cat-btn rounded-lg p-2 text-theme-secondary transition hover:text-theme-primary">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
                 </button>
-                <button type="button" data-cat="laptop" title="Laptop sizes" aria-label="Laptop sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>
+                <button type="button" data-cat="laptop" title="Laptop sizes" aria-label="Laptop sizes" class="cat-btn rounded-lg p-2 text-theme-secondary transition hover:text-theme-primary">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>
                 </button>
-                <button type="button" data-cat="tablet" title="Tablet sizes" aria-label="Tablet sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                <button type="button" data-cat="tablet" title="Tablet sizes" aria-label="Tablet sizes" class="cat-btn rounded-lg p-2 text-theme-secondary transition hover:text-theme-primary">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
                 </button>
-                <button type="button" data-cat="mobile" title="Mobile sizes" aria-label="Mobile sizes" class="cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                <button type="button" data-cat="mobile" title="Mobile sizes" aria-label="Mobile sizes" class="cat-btn rounded-lg p-2 text-theme-secondary transition hover:text-theme-primary">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
                 </button>
               </div>
 
               <div class="relative" id="device-picker-root">
-                <button id="btn-device-menu" type="button" aria-haspopup="menu" aria-expanded="false" class="btn-outline-theme inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition">
+                <button id="btn-device-menu" type="button" aria-haspopup="menu" aria-expanded="false" class="btn-outline-theme inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-medium transition">
                   <span id="device-active-name" class="max-w-[100px] truncate sm:max-w-none">Fluid</span>
-                  <span id="device-active-dims" class="font-mono text-[10px] text-theme-muted">100%</span>
-                  <svg class="h-3 w-3 opacity-55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  <span id="device-active-dims" class="font-mono text-[10.5px] text-theme-muted">100%</span>
+                  <svg class="h-3.5 w-3.5 opacity-55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
                 <div id="device-popover" role="menu" class="popover-theme pop-in slim-scroll absolute left-0 top-[calc(100%+8px)] z-50 hidden max-h-[420px] w-[286px] overflow-y-auto rounded-2xl p-2">
                   <div id="device-options" class="space-y-2.5"></div>
@@ -644,42 +650,42 @@
                 </div>
               </div>
 
-              <button id="btn-rotate" type="button" disabled title="Rotate Portrait / Landscape" aria-label="Rotate preview orientation" class="btn-outline-theme touch-target inline-flex items-center justify-center rounded-lg p-1.5 transition disabled:cursor-not-allowed disabled:opacity-40">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="10" height="14" rx="2"></rect><path d="M18 4a4 4 0 0 1 3 4v1"></path><polyline points="19 7 21 9 23 7"></polyline></svg>
+              <button id="btn-rotate" type="button" disabled title="Rotate Portrait / Landscape" aria-label="Rotate preview orientation" class="btn-outline-theme touch-target inline-flex h-9 w-9 items-center justify-center rounded-xl transition disabled:cursor-not-allowed disabled:opacity-40">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="10" height="14" rx="2"></rect><path d="M18 4a4 4 0 0 1 3 4v1"></path><polyline points="19 7 21 9 23 7"></polyline></svg>
               </button>
 
-              <button id="btn-zoom-toggle" type="button" title="Toggle Fit vs 100%" class="btn-outline-theme hidden items-center rounded-lg px-2 py-1 font-mono text-[10px] font-medium text-theme-secondary md:inline-flex">
+              <button id="btn-zoom-toggle" type="button" title="Toggle Fit vs 100%" class="btn-outline-theme hidden h-9 items-center rounded-xl px-3 font-mono text-[11px] font-medium text-theme-secondary md:inline-flex">
                 <span id="zoom-label">Fit</span>
               </button>
             </div>
 
             <!-- Interaction Mode: Interact | Text | Pick | Lasso + Images + Help -->
-            <div id="toolbar-controls-scroll" class="flex min-w-0 items-center gap-1.5">
-              <div class="surface-2 inline-flex shrink-0 items-center rounded-lg border p-0.5" role="group" aria-label="Preview interaction mode">
-                <button id="mode-off" type="button" title="Interact normally (links switch pages!)" aria-label="Interact mode" class="pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path></svg>
+            <div id="toolbar-controls-scroll" class="flex min-w-0 items-center gap-2">
+              <div class="surface-2 inline-flex shrink-0 items-center rounded-xl border p-0.5" role="group" aria-label="Preview interaction mode">
+                <button id="mode-off" type="button" title="Interact normally (links switch pages!)" aria-label="Interact mode" class="pill-active inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path></svg>
                   <span class="hidden xl:inline">Interact</span>
                 </button>
-                <button id="mode-text" type="button" disabled title="Click any text in preview to edit directly (no AI call)" aria-label="Direct text edit mode" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+                <button id="mode-text" type="button" disabled title="Click any text in preview to edit directly (no AI call)" aria-label="Direct text edit mode" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
                   <span class="hidden md:inline">Text</span>
                 </button>
-                <button id="mode-element" type="button" disabled title="Pick: select one element to edit with AI" aria-label="Pick element mode" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><circle cx="12" cy="12" r="2"></circle></svg>
+                <button id="mode-element" type="button" disabled title="Pick: select one element to edit with AI" aria-label="Pick element mode" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><circle cx="12" cy="12" r="2"></circle></svg>
                   <span class="hidden md:inline">Pick</span>
                 </button>
-                <button id="mode-lasso" type="button" disabled title="Lasso: draw around an area to edit with AI" aria-label="Lasso selection mode" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"></path><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"></path><circle cx="5" cy="16" r="2"></circle></svg>
+                <button id="mode-lasso" type="button" disabled title="Lasso: draw around an area to edit with AI" aria-label="Lasso selection mode" class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"></path><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"></path><circle cx="5" cy="16" r="2"></circle></svg>
                   <span class="hidden md:inline">Lasso</span>
                 </button>
               </div>
 
-              <button id="btn-images" type="button" disabled title="Upload or replace logo & photos" aria-label="Manage logos and photos" class="btn-outline-theme inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+              <button id="btn-images" type="button" disabled title="Upload or replace logo & photos" aria-label="Manage logos and photos" class="btn-outline-theme inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
                 <span class="hidden xl:inline">Images</span>
               </button>
 
-              <button id="btn-help-tip" type="button" title="Quick guide: Pick, Lasso & direct edit" aria-label="Show editing tips" class="btn-outline-theme inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-semibold transition">
+              <button id="btn-help-tip" type="button" title="Quick guide: Pick, Lasso & direct edit" aria-label="Show editing tips" class="btn-outline-theme inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[13px] font-semibold transition">
                 ?
               </button>
             </div>

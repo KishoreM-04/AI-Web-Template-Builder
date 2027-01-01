@@ -313,8 +313,8 @@ function setSidebarView(view) {
   chatView.classList.toggle("flex", !isProjects);
   btnProjectsExpand.setAttribute("aria-expanded", String(isProjects));
   btnProjectsPill.className = isProjects
-    ? "tool-active inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-semibold transition"
-    : "btn-outline-theme inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium transition";
+    ? "tool-active inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition"
+    : "btn-outline-theme inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-medium transition";
   if (isProjects) {
     renderProjectsRail();
   }
@@ -568,7 +568,9 @@ function renderProjectsRail() {
 
 function syncHeaderBreadcrumb() {
   const p = getActiveProject();
-  btnProjectBreadcrumb.textContent = p ? p.name : "New Project";
+  const crumbSpan = btnProjectBreadcrumb.querySelector("span");
+  if (crumbSpan) crumbSpan.textContent = p ? p.name : "New Project";
+  else btnProjectBreadcrumb.textContent = p ? p.name : "New Project";
 }
 
 function switchProject(projectId) {
@@ -1010,7 +1012,7 @@ function applyViewportLayout() {
   const p = getActiveProject();
 
   document.querySelectorAll(".cat-btn").forEach((btn) => {
-    btn.className = btn.getAttribute("data-cat") === activeDevice.cat ? "cat-btn pill-active rounded-md p-1.5 transition" : "cat-btn rounded-md p-1.5 text-theme-secondary transition hover:text-theme-primary";
+    btn.className = btn.getAttribute("data-cat") === activeDevice.cat ? "cat-btn pill-active rounded-lg p-2 transition" : "cat-btn rounded-lg p-2 text-theme-secondary transition hover:text-theme-primary";
   });
 
   btnRotate.disabled = isFluid || !isHandheld;
@@ -1694,8 +1696,8 @@ function setSelectMode(mode) {
   const map = { off: modeOffBtn, text: modeTextBtn, element: modeElementBtn, lasso: modeLassoBtn };
   Object.entries(map).forEach(([k, btn]) => {
     btn.className = k === mode
-      ? (k === "off" ? "pill-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition" : "tool-active inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition")
-      : "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40";
+      ? (k === "off" ? "pill-active inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition" : "tool-active inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition")
+      : "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-theme-secondary transition hover:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40";
   });
   const showHint = mode !== "off" && !selectedTarget && activeTab === "preview" && hasHtml;
   selectModeBanner.classList.toggle("hidden", !showHint); selectModeBanner.classList.toggle("flex", showHint);
@@ -2554,8 +2556,8 @@ function setTab(tab) {
   previewPagesBar.classList.toggle("hidden", !isPreview || !(getActiveProject() && sortedFileKeys(getActiveProject().files).length > 1));
   codePane.classList.toggle("hidden", isPreview); codePane.classList.toggle("flex", !isPreview);
   tabPreview.setAttribute("aria-selected", String(isPreview)); tabCode.setAttribute("aria-selected", String(!isPreview));
-  tabPreview.className = isPreview ? "pill-active inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium transition" : "inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-theme-secondary hover:text-theme-primary";
-  tabCode.className = !isPreview ? "pill-active inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium transition" : "inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-theme-secondary hover:text-theme-primary";
+  tabPreview.className = isPreview ? "pill-active inline-flex h-8 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition" : "inline-flex h-8 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium text-theme-secondary transition hover:text-theme-primary";
+  tabCode.className = !isPreview ? "pill-active inline-flex h-8 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition" : "inline-flex h-8 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium text-theme-secondary transition hover:text-theme-primary";
   if (isPreview && getActiveHtml()) applyViewportLayout();
   updateTargetUI();
 }
